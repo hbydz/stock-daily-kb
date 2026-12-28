@@ -32,6 +32,7 @@ stock-daily-kb/
     analysis.py    四项分析引擎
     report.py      Markdown / HTML / 索引页生成
     run_daily.py   每日主入口
+    deep_deliverables.py  逐股证据核查 / 预测核验Excel / 分红时间表Excel + HTML总览
   data/
     kb.sqlite3     本地全量知识库（gitignore）
     dividends.csv / predictions.csv / daily_summary.csv / top_movers.csv  # GitHub 持久化状态
@@ -52,6 +53,7 @@ python src/run_daily.py                 # 正常运行
 python src/run_daily.py --once-per-day  # 开机自启/定时任务（当天已跑则跳过）
 python src/run_daily.py --force         # 强制重跑
 python src/run_daily.py --no-sqlite     # GitHub Actions 模式（仅用 CSV 状态）
+python src/deep_deliverables.py         # 生成逐股证据核查、预测核验、分红时间表 Excel 与 HTML 总览
 ```
 
 ## Windows 开机自启 + 每日定时
