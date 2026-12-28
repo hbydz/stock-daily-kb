@@ -1,0 +1,39 @@
+name: Daily Stock Knowledge Base
+
+on:
+  schedule:
+    # 北京时间 16:30（A股收盘后），UTC 08:30
+    - cron: "30 08 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stock-daily-kb
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run daily pipeline
+        run: python src/run_daily.py --no-sqlite
+
+      - name: Commit knowledge base updates
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "chore: daily stock knowledge base update"
+          file_pattern: "data/*.csv reports/**"
