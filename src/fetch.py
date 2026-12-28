@@ -3,7 +3,8 @@
 数据源（均为 GitHub 开源项目 akfamily/akshare 封装的公开接口）：
 - 腾讯行情 / 新浪行情：沪深A股快照、指数
 - 百度股市通分红日历：当日除权除息（A股）
-- 东方财富数据中心：历年分红送配方案、公告、涨停池、龙虎榜、个股新闻、全球快讯
+- 东方财富数据中心：历年分红送配方案、公告（含中标结果）、涨停池、龙虎榜、个股新闻、全球快讯、财经政策
+- 央视《新闻联播》/ 财联社电报：中央新闻与政策法规
 """
 import logging
 import time
@@ -236,6 +237,21 @@ def fetch_stock_news(code: str) -> pd.DataFrame:
 
 def fetch_global_news() -> pd.DataFrame:
     return safe_call("全球财经快讯", ak.stock_news_global_em, retries=1)
+
+
+def fetch_cctv_news(date_str: str) -> pd.DataFrame:
+    """央视《新闻联播》当日全文（中央新闻与政策法规一手来源）。"""
+    return safe_call(f"央视新闻联播-{date_str}", lambda: ak.alternative_news_cctv(date=compact_date(date_str)), retries=1)
+
+
+def fetch_cls_news() -> pd.DataFrame:
+    """财联社电报（含《新闻联播》要闻摘要）。"""
+    return safe_call("财联社电报", lambda: ak.stock_news_global_cls(symbol="全部"), retries=1)
+
+
+def fetch_policy_brief() -> pd.DataFrame:
+    """东方财富财经政策/早餐快讯。"""
+    return safe_call("东财财经政策", ak.stock_news_cjzc_em, retries=1)
 
 
 def fetch_kline(code: str, market: str = "A", days: int = 30) -> pd.DataFrame:

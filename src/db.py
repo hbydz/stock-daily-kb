@@ -102,6 +102,35 @@ CREATE TABLE IF NOT EXISTS top_movers (
 );
 CREATE INDEX IF NOT EXISTS idx_top_date ON top_movers(trade_date, market);
 
+CREATE TABLE IF NOT EXISTS bid_results (
+    trade_date TEXT NOT NULL,
+    code TEXT NOT NULL,
+    name TEXT,
+    title TEXT,
+    bid_type TEXT,
+    amount_text TEXT,
+    industry TEXT,
+    pct_chg REAL,
+    url TEXT,
+    source TEXT,
+    PRIMARY KEY (trade_date, code, title)
+);
+
+CREATE TABLE IF NOT EXISTS policy_impacts (
+    trade_date TEXT NOT NULL,
+    policy TEXT NOT NULL,
+    law TEXT,
+    authority TEXT,
+    direction TEXT,
+    industries TEXT,
+    impact TEXT,
+    sector_reaction TEXT,
+    stock_reaction TEXT,
+    excerpt TEXT,
+    source TEXT,
+    PRIMARY KEY (trade_date, policy, law)
+);
+
 CREATE TABLE IF NOT EXISTS run_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     trade_date TEXT,
@@ -113,11 +142,19 @@ CREATE TABLE IF NOT EXISTS run_log (
 """
 
 
+def _migrate(con: sqlite3.Connection):
+    """兼容旧库：补齐后加字段。"""
+    cols = {r[1] for r in con.execute("PRAGMA table_info(policy_impacts)")}
+    if cols and "impact" not in cols:
+        con.execute("ALTER TABLE policy_impacts ADD COLUMN impact TEXT")
+
+
 def open_connection() -> sqlite3.Connection:
     """打开并返回已建表的连接（由调用方负责 commit/close）。"""
     con = sqlite3.connect(str(SQLITE_PATH), timeout=60)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    _migrate(con)
     return con
 
 
@@ -127,6 +164,7 @@ def connect():
     con.row_factory = sqlite3.Row
     try:
         con.executescript(SCHEMA)
+        _migrate(con)
         yield con
         con.commit()
     finally:
@@ -159,6 +197,8 @@ def export_state_csvs(con: sqlite3.Connection):
         "predictions.csv": "SELECT * FROM predictions ORDER BY created_date DESC, pred_id",
         "daily_summary.csv": "SELECT * FROM daily_summary ORDER BY trade_date DESC, market",
         "top_movers.csv": "SELECT * FROM top_movers ORDER BY trade_date DESC, market, rank",
+        "bid_results.csv": "SELECT * FROM bid_results ORDER BY trade_date DESC, code",
+        "policy_impacts.csv": "SELECT trade_date, policy, law, authority, direction, industries, impact, sector_reaction, stock_reaction, excerpt, source FROM policy_impacts ORDER BY trade_date DESC, policy",
     }
     for filename, sql in exports.items():
         df = read_df(con, sql)
@@ -183,6 +223,12 @@ def load_state_csvs(con: sqlite3.Connection):
         "top_movers.csv": ("top_movers", ["trade_date", "market", "rank", "code", "name", "pct_chg",
                                           "price", "amount", "reason_cat", "reason", "evidence",
                                           "confidence", "source"], ["trade_date", "market", "rank"]),
+        "bid_results.csv": ("bid_results", ["trade_date", "code", "name", "title", "bid_type",
+                                            "amount_text", "industry", "pct_chg", "url", "source"],
+                            ["trade_date", "code", "title"]),
+        "policy_impacts.csv": ("policy_impacts", ["trade_date", "policy", "law", "authority", "direction",
+                                                  "industries", "impact", "sector_reaction", "stock_reaction",
+                                                  "excerpt", "source"], ["trade_date", "policy", "law"]),
     }
     for filename, (table, cols, keys) in loads.items():
         path = DATA_DIR / filename

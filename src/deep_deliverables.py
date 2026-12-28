@@ -434,6 +434,41 @@ def build_dividend_schedule(date_str: str, con) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# 3b. 招投标结果与中央政策法规影响 Excel
+# ---------------------------------------------------------------------------
+
+def build_bid_policy_excel(date_str: str, con) -> dict:
+    bids = db.read_df(con, "SELECT * FROM bid_results WHERE trade_date=? ORDER BY bid_type, code", (date_str,))
+    pols = db.read_df(con, "SELECT * FROM policy_impacts WHERE trade_date=? ORDER BY policy", (date_str,))
+    bid_rows = [[r["code"], r["name"], r["bid_type"], r["amount_text"], r["industry"],
+                 None if pd.isna(r["pct_chg"]) else float(r["pct_chg"]), r["title"], r["url"]]
+                for _, r in bids.iterrows()] if not bids.empty else []
+    pol_rows = [[r["policy"], r["law"], r["authority"], r["direction"], r["industries"],
+                 r["impact"], r["sector_reaction"], r["stock_reaction"], r["source"], r["excerpt"]]
+                for _, r in pols.iterrows()] if not pols.empty else []
+    wb = Workbook()
+    _write_sheet(wb, "招投标结果",
+                 ["代码", "名称", "类型", "金额", "所属行业", "当日涨跌幅", "公告标题", "原文链接"],
+                 bid_rows or [["-", "当日暂无招投标结果类公告", "-", "-", "-", "-", "-", "-"]],
+                 widths=[10, 14, 14, 22, 16, 12, 70, 52], pct_cols=(6,), link_cols=(8,), wrap_cols=(7,))
+    _write_sheet(wb, "政策法规影响",
+                 ["政策议题", "对应法规/文件", "机构", "影响方向", "关联行业", "影响逻辑",
+                  "板块当日表现", "涨幅前100响应", "来源", "原文摘录"],
+                 pol_rows or [["当日中央新闻未命中预设政策/法规关键词", "-", "-", "-", "-", "-", "-", "-", "-", "-"]],
+                 widths=[20, 38, 24, 13, 32, 64, 42, 48, 16, 80], wrap_cols=(6, 7, 8, 10))
+    _write_sheet(wb, "口径说明", ["项目", "说明"], [
+        ["招投标结果", "筛选东财当日沪深A股公告中标题含「中标/预中标/中选/招标结果/成交结果/重大合同/采购合同/框架协议」的条目；金额仅在标题明示时摘录，其余以公告正文为准"],
+        ["中央新闻来源", "央视《新闻联播》当日全文（主）+ 财联社电报 + 东财财经政策快讯"],
+        ["政策法规映射", "仅在原文命中预设政策/法规关键词时输出，附原文摘录与来源；对应行业板块与涨幅前100个股响应为当日实际数据核对"],
+        ["影响方向", "偏利好 / 结构性影响 / 中性待观察，为规则化定性，不代表投资建议"],
+        ["生成时间", now_str()],
+    ], widths=[18, 108], wrap_cols=(2,))
+    path = REPORT_DIR / f"{date_str}_招投标与政策影响.xlsx"
+    _save(wb, path)
+    return {"path": path, "bid_rows": bid_rows, "pol_rows": pol_rows}
+
+
+# ---------------------------------------------------------------------------
 # 4. HTML 总览（便于直接预览）
 # ---------------------------------------------------------------------------
 
@@ -441,7 +476,7 @@ def _esc(s) -> str:
     return html.escape(str(s if s is not None else ""))
 
 
-def build_overview_html(date_str: str, ev: dict, pred_out: dict, sched: dict) -> Path:
+def build_overview_html(date_str: str, ev: dict, pred_out: dict, sched: dict, bp: dict) -> Path:
     def table(headers, rows, cls=""):
         th = "".join(f"<th>{_esc(h)}</th>" for h in headers)
         body = "".join("<tr>" + "".join(f"<td>{_esc(c)}</td>" for c in r) + "</tr>" for r in rows)
@@ -482,6 +517,7 @@ th{{background:#f2f4f7;color:var(--muted);position:sticky;top:0}}td:last-child{{
 <div class="card"><div class="card-t">涨幅前100 · 有明确证据</div><div class="kpi">{ev['hard_count']} / {ev['total']}</div><div class="note">逐股核查公告/涨停池/龙虎榜/当日新闻</div></div>
 <div class="card"><div class="card-t">预测冻结与核验</div><div class="kpi">{pred_out['total']} 条</div><div class="note">全部待到期核验；同规则回测命中率 {bt['hit_rate']}%</div></div>
 <div class="card"><div class="card-t">明日已公告除息</div><div class="kpi">{len(tomorrow_rows)} 只</div><div class="note">未来 30 天已公告 {len(ann_rows)} 条</div></div>
+<div class="card"><div class="card-t">招投标 / 政策法规</div><div class="kpi">{len(bp['bid_rows'])} / {len(bp['pol_rows'])}</div><div class="note">中标公告 / 中央政策议题</div></div>
 </div>
 <h2>一、涨幅前 100 逐股证据核查</h2>
 <div class="narr">对当日涨幅前 100 名逐只核对当日公告、涨停池、强势股池、龙虎榜、当日个股新闻（附原文链接）与量价特征；
@@ -503,6 +539,14 @@ th{{background:#f2f4f7;color:var(--muted);position:sticky;top:0}}td:last-child{{
 {table(["除息日", "倒计时", "星期", "代码", "名称", "分红/送转方案", "报告期", "确定性", "来源"], tomorrow_rows)}
 <h3>未来 30 天已公告除息时间表</h3>
 {table(["除息日", "倒计时", "星期", "代码", "名称", "分红/送转方案", "报告期", "确定性", "来源"], ann_rows)}
+<h2>四、招投标结果与中央新闻对应政策/法规影响</h2>
+<div class="narr">当日招投标结果类公告 {len(bp['bid_rows'])} 条；中央新闻对应政策/法规议题 {len(bp['pol_rows'])} 项，
+逐项核对板块与涨幅前100响应。完整原文摘录与链接见 Excel《{_esc(bp['path'].name)}》。</div>
+<h3>4.1 当日招投标结果</h3>
+{table(["代码", "名称", "类型", "金额", "所属行业", "当日涨跌幅", "公告标题", "原文链接"], bp["bid_rows"])}
+<h3>4.2 中央新闻对应政策/法规与行业影响</h3>
+{table(["政策议题", "对应法规/文件", "机构", "影响方向", "关联行业", "影响逻辑", "板块当日表现", "涨幅前100响应", "来源", "原文摘录"],
+       [r[:2] + r[3:6] + r[6:10] for r in bp["pol_rows"]])}
 <div class="note" style="margin-top:20px">免责声明：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。</div>
 </div></body></html>"""
     path = REPORT_DIR / f"{date_str}_深度核查.html"
@@ -521,9 +565,10 @@ def main():
         ev = build_evidence_audit(date_str, con)
         pred_out = build_prediction_excel(date_str, con)
         sched = build_dividend_schedule(date_str, con)
-        overview = build_overview_html(date_str, ev, pred_out, sched)
+        bp = build_bid_policy_excel(date_str, con)
+        overview = build_overview_html(date_str, ev, pred_out, sched, bp)
         print("DELIVERABLES:")
-        for x in (ev["path"], pred_out["path"], sched["path"], overview):
+        for x in (ev["path"], pred_out["path"], sched["path"], bp["path"], overview):
             print(" -", x)
     finally:
         con.close()

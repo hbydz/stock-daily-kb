@@ -3,6 +3,7 @@
 所有结论均由实际数据规则生成；缺少证据时明确标注「未识别明确催化」，不编造原因。
 """
 import logging
+import re
 import statistics
 from datetime import date, datetime, timedelta
 
@@ -615,3 +616,171 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
     if global_titles:
         narrative += f" 当日全球财经快讯共 {len(global_titles)} 条作为市场背景。"
     return {"date": date_str, "A": a_top, "narrative": narrative}
+
+
+# ---------------------------------------------------------------------------
+# 5. 招投标结果 + 中央新闻对应的政策/法规影响
+# ---------------------------------------------------------------------------
+
+BID_KEYWORDS = re.compile(r"中标|预中标|中选|招标结果|成交结果|重大合同|采购合同|框架协议")
+AMOUNT_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(亿元|万元|元)")
+
+# 政策→法规→行业映射规则（仅在原文命中关键词时输出，不凭空生成政策）
+POLICY_RULES = [
+    {"policy": "招标投标法修订", "pattern": r"招标投标法", "law": "《招标投标法（修订草案）》",
+     "authority": "全国人大常委会", "direction": "结构性影响",
+     "industries": ["工程", "建筑", "电力", "设备", "软件", "交通", "基建", "电网"],
+     "impact": "规范招投标与评标规则，影响工程/设备/信息化类企业的中标规则与竞争格局"},
+    {"policy": "人工智能立法", "pattern": r"人工智能法", "law": "《人工智能法（草案）》",
+     "authority": "国务院/全国人大常委会", "direction": "结构性影响",
+     "industries": ["软件", "通信", "计算机", "电子", "半导体", "互联网", "人工智能", "IT"],
+     "impact": "确立AI研发与应用合规框架，利好合规与算力/模型落地能力强的头部科技企业，同时抬高中小厂商合规成本"},
+    {"policy": "价格法修正", "pattern": r"价格法", "law": "《价格法（修正草案）》",
+     "authority": "国务院/全国人大常委会", "direction": "中性/待观察",
+     "industries": ["零售", "食品", "医药", "能源", "公用", "商业"],
+     "impact": "完善价格调控与反不正当竞争规则，影响低价竞争行业的定价与盈利预期"},
+    {"policy": "关税调整与进口暂定税率", "pattern": r"关税调整方案|进口暂定税率",
+     "law": "《关税调整方案》", "authority": "国务院关税税则委员会", "direction": "结构性影响",
+     "industries": ["机械", "电子", "汽车", "医药", "化工", "农业", "消费"],
+     "impact": "对部分商品实施低于最惠国税率的进口暂定税率，降低进口设备/原材料成本，对国内同类产品形成价格竞争"},
+    {"policy": "铁路运行图调整与新线开通", "pattern": r"列车运行图|新线同步开通",
+     "law": "—（铁路运行图调整）", "authority": "国铁集团/交通运输部", "direction": "偏利好",
+     "industries": ["铁路", "交通", "基建", "机械", "运输", "高铁", "建筑"],
+     "impact": "提升客货运输能力并开通新线，利好铁路装备、基建施工与沿线物流/出行"},
+    {"policy": "金融与央行立法", "pattern": r"金融法草案|银行业监督管理法|中国人民银行法|中央汇金|平准基金|MLF|降准|降息",
+     "law": "《金融法（草案）》/《银行业监督管理法（修订草案）》/《中国人民银行法（修订草案）》",
+     "authority": "全国人大常委会/央行/证监会", "direction": "中性/待观察",
+     "industries": ["银行", "证券", "保险", "非银", "金融", "地产"],
+     "impact": "完善金融监管与货币政策框架，影响金融机构业务合规边界与市场流动性预期"},
+    {"policy": "国有资产与央企改革", "pattern": r"国有资产法|央企资产总额",
+     "law": "《国有资产法（草案）》", "authority": "全国人大常委会/国务院国资委", "direction": "偏利好",
+     "industries": ["央企", "国有", "能源", "电力", "建筑", "通信", "煤炭"],
+     "impact": "强化国有资产监管与央企创新能力考核，利好高股息与央企主题估值"},
+    {"policy": "公路法修正", "pattern": r"公路法", "law": "《公路法（修正草案）》",
+     "authority": "国务院/交通运输部", "direction": "中性/待观察",
+     "industries": ["公路", "基建", "建筑", "交通", "建材"],
+     "impact": "影响公路建设、养护与收费管理规则"},
+    {"policy": "教育/托育/产业工人立法", "pattern": r"产业工人队伍建设法|托育服务法|教师法",
+     "law": "《产业工人队伍建设法（草案）》/《托育服务法（草案）》/《教师法（修订草案）》",
+     "authority": "全国人大/国务院", "direction": "中性/待观察",
+     "industries": ["教育", "人力资源", "托育", "母婴", "培训"],
+     "impact": "完善职业教育、托育与教师制度，影响教育及人力资源服务行业"},
+    {"policy": "区域合作与产供链出海", "pattern": r"澜湄合作|桂林宣言|数字经济.*合作|产供链",
+     "law": "《桂林宣言》《澜湄合作2.0概念文件》", "authority": "国务院/外交部", "direction": "偏利好",
+     "industries": ["新能源汽车", "数字", "通信", "人工智能", "电力设备", "物流"],
+     "impact": "推进区域互联互通与数字经济、AI、新能源汽车产供链合作，利好相关出海产业链"},
+]
+
+
+def _excerpt(text: str, match: re.Match, radius: int = 75) -> str:
+    s = max(0, match.start() - radius)
+    e = min(len(text), match.end() + radius)
+    frag = text[s:e].replace("\n", " ").strip()
+    return ("…" if s > 0 else "") + frag + ("…" if e < len(text) else "")
+
+
+def _match_industry_reaction(keywords: list[str], sectors: pd.DataFrame, top_rows: list[dict]) -> tuple[str, str]:
+    def hit(name: str) -> bool:
+        s = str(name)
+        return any(k in s for k in keywords)
+
+    sec_hits = []
+    if not sectors.empty and {"sector", "pct_chg"}.issubset(sectors.columns):
+        for _, r in sectors.iterrows():
+            if hit(r["sector"]):
+                sec_hits.append((str(r["sector"]), float(r["pct_chg"])))
+        sec_hits.sort(key=lambda x: abs(x[1]), reverse=True)
+    sector_reaction = ("；".join(f"{n} {v:+.2f}%" for n, v in sec_hits[:3])
+                       if sec_hits else "当日行业板块未匹配到对应板块")
+
+    stk_hits = [r for r in top_rows if hit(r.get("industry", ""))]
+    if stk_hits:
+        stk_hits.sort(key=lambda x: x["pct_chg"], reverse=True)
+        stock_reaction = f"涨幅前100中 {len(stk_hits)} 只相关：" + "、".join(
+            f"{r['name']}({r['pct_chg']:+.2f}%)" for r in stk_hits[:3])
+    else:
+        stock_reaction = "涨幅前100中未见明确对应个股"
+    return sector_reaction, stock_reaction
+
+
+def analyze_bids_and_policy(date_str: str, notices: pd.DataFrame, cctv: pd.DataFrame,
+                            cls_news: pd.DataFrame, policy_brief: pd.DataFrame,
+                            quotes: pd.DataFrame, sectors: pd.DataFrame,
+                            industry_map: dict[str, str], top_rows: list[dict]) -> dict:
+    """当日招投标结果 + 中央新闻对应政策/法规影响（仅基于原文命中，不臆造）。"""
+    # ---- A. 招投标结果（上市公司公告） ----
+    q_map = {}
+    if not quotes.empty:
+        for _, r in quotes.iterrows():
+            q_map[str(r["code"]).zfill(6)] = r.to_dict()
+    bid_records = []
+    if not notices.empty and {"code", "title"}.issubset(notices.columns):
+        for _, r in notices.iterrows():
+            title = str(r["title"])
+            if not BID_KEYWORDS.search(title):
+                continue
+            code = str(r["code"]).zfill(6)
+            if "预中标" in title:
+                bid_type = "预中标"
+            elif "重大合同" in title or "采购合同" in title or "框架协议" in title:
+                bid_type = "重大合同/订单"
+            else:
+                bid_type = "中标结果"
+            m = AMOUNT_RE.search(title)
+            amount_text = (f"{m.group(1)}{m.group(2)}" if m else "标题未披露金额，以公告正文为准")
+            q = q_map.get(code, {})
+            bid_records.append({
+                "code": code, "name": str(r.get("name", "")), "title": title,
+                "bid_type": bid_type, "amount_text": amount_text,
+                "industry": str(q.get("industry") or industry_map.get(code, "") or "-"),
+                "pct_chg": float(q["pct_chg"]) if pd.notna(q.get("pct_chg")) else None,
+                "url": str(r.get("url", "")), "source": "东方财富公告大全(akshare)",
+            })
+    bid_records.sort(key=lambda x: (x["bid_type"] != "中标结果", x["code"]))
+
+    # ---- B. 中央新闻 → 政策/法规影响 ----
+    sources: list[tuple[str, str]] = []
+    if not cctv.empty:
+        for _, r in cctv.iterrows():
+            sources.append(("央视《新闻联播》", f"{r.get('title','')}。{r.get('content','')}"))
+    if not cls_news.empty:
+        d = str(date_str)[:10]
+        sub = cls_news[cls_news["发布日期"].astype(str).str.startswith(d)] if "发布日期" in cls_news else cls_news
+        for _, r in sub.head(40).iterrows():
+            sources.append(("财联社电报", f"{r.get('title','')} {r.get('内容','')}"))
+    if not policy_brief.empty:
+        d = str(date_str)[:10]
+        sub = policy_brief[policy_brief["发布时间"].astype(str).str.startswith(d)] if "发布时间" in policy_brief else policy_brief
+        for _, r in sub.head(20).iterrows():
+            sources.append(("东财财经政策", f"{r.get('标题','')} {r.get('摘要','')}"))
+
+    policy_records = []
+    for rule in POLICY_RULES:
+        pat = re.compile(rule["pattern"])
+        for src_name, text in sources:
+            m = pat.search(text)
+            if m:
+                sec_r, stk_r = _match_industry_reaction(rule["industries"], sectors, top_rows)
+                policy_records.append({
+                    "policy": rule["policy"], "law": rule["law"], "authority": rule["authority"],
+                    "direction": rule["direction"], "industries": "、".join(rule["industries"][:5]),
+                    "impact": rule["impact"], "sector_reaction": sec_r,
+                    "stock_reaction": stk_r, "excerpt": _excerpt(text, m), "source": src_name,
+                })
+                break  # 同一政策取首条最权威来源
+
+    n_bid = len(bid_records)
+    n_win = sum(1 for r in bid_records if r["bid_type"] == "中标结果")
+    n_pre = sum(1 for r in bid_records if r["bid_type"] == "预中标")
+    n_contract = sum(1 for r in bid_records if r["bid_type"] == "重大合同/订单")
+    narrative = (
+        f"当日招投标结果类公告 {n_bid} 条（中标结果 {n_win}、预中标 {n_pre}、重大合同/订单 {n_contract}）；"
+        f"中央新闻共采集 {len(sources)} 条（央视《新闻联播》{len(cctv) if not cctv.empty else 0} 条），"
+        f"按原文关键词识别政策/法规议题 {len(policy_records)} 项，并逐项对应到行业板块与涨幅前100个股表现。"
+    )
+    if policy_records:
+        narrative += "重点包括：" + "、".join(r["policy"] for r in policy_records[:4]) + "。"
+    narrative += "政策影响为基于公开原文的规则化映射，不含未披露信息，不构成投资建议。"
+    return {"date": date_str, "bid_records": bid_records, "policy_records": policy_records,
+            "bid_count": n_bid, "policy_count": len(policy_records), "news_count": len(sources),
+            "cctv_count": len(cctv) if not cctv.empty else 0, "narrative": narrative}

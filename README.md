@@ -2,7 +2,7 @@
 
 基于 GitHub 开源项目 **akfamily/akshare** 的每日自动化投研知识库：仅覆盖 **沪深A股**，每天自动生成可检索日报，并把预测与核验结果沉淀为结构化历史。
 
-## 四项核心产出
+## 五项核心产出
 
 | 模块 | 内容 | 数据来源（akshare 封装） |
 |---|---|---|
@@ -10,6 +10,7 @@
 | 2. 每日分红 | 当日除权除息标的（沪深A股）、每只标的往年分红日期与报告期对应、公告→除息中位间隔 | 百度股市通分红日历 `stock_calendar_dividend_baidu`、东财分红送配 `stock_fhps_em` |
 | 3. 分红预测与核验 | 去年分红、今年尚未分红标的的除息日预测；**首次生成即冻结不回改**；每日核验并统计命中率/正常率/平均偏差 | 历史分红库 + 每日分红日历 |
 | 4. 涨幅前100归因 | 沪深A股涨幅前100；给出「证据摘要 + 归因分类 + 置信度」，无证据明确标注「未识别明确催化」 | 东财公告 `stock_notice_report`、涨停池/强势股池、龙虎榜、个股新闻、全球快讯、腾讯/新浪量价 |
+| 5. 招投标结果与政策/法规影响 | 当日上市公司中标/预中标/重大合同公告（含原文链接与金额摘录）；中央新闻对应政策/法规议题，映射到受影响行业板块与涨幅前100个股响应 | 东财公告大全、央视《新闻联播》`alternative_news_cctv`、财联社电报 `stock_news_global_cls`、东财财经政策 `stock_news_cjzc_em` |
 
 > 所有数字与归因均来自公开接口，不编造数据、不臆造上涨原因；无数据覆盖时明确标注边界。
 
@@ -35,7 +36,7 @@ stock-daily-kb/
     deep_deliverables.py  逐股证据核查 / 预测核验Excel / 分红时间表Excel + HTML总览
   data/
     kb.sqlite3     本地全量知识库（gitignore）
-    dividends.csv / predictions.csv / daily_summary.csv / top_movers.csv  # GitHub 持久化状态
+    dividends.csv / predictions.csv / daily_summary.csv / top_movers.csv / bid_results.csv / policy_impacts.csv  # GitHub 持久化状态
     cache/industry_map.csv
   reports/
     YYYY-MM-DD.md / YYYY-MM-DD.html / index.html

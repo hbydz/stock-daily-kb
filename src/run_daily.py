@@ -18,7 +18,8 @@ import pandas as pd
 import db
 import fetch
 import report
-from analysis import analyze_dividends, analyze_market_overview, attribute_top_movers, build_and_verify_predictions
+from analysis import (analyze_bids_and_policy, analyze_dividends, analyze_market_overview,
+                      attribute_top_movers, build_and_verify_predictions)
 from config import DATA_DIR, LOG_DIR, REPORT_DIR, today_str, now_str
 
 logging.basicConfig(
@@ -80,12 +81,15 @@ def main():
             })
             div_hist = pd.concat([div_hist, cal_div], ignore_index=True)
 
-        # ---- 3. 归因辅助数据 ----
+        # ---- 3. 归因与政策辅助数据 ----
         notices = fetch.fetch_notices(date_str)
         zt = fetch.fetch_zt_pool(date_str)
         strong = fetch.fetch_strong_pool(date_str)
         lhb = fetch.fetch_lhb(date_str)
         global_news = fetch.fetch_global_news()
+        cctv = fetch.fetch_cctv_news(date_str)
+        cls_news = fetch.fetch_cls_news()
+        policy_brief = fetch.fetch_policy_brief()
         news_fn = None if args.skip_news else fetch.fetch_stock_news
 
         # ---- 4. 入库 ----
@@ -120,6 +124,8 @@ def main():
         div = analyze_dividends(cal_today, div_hist_db, quotes, date_str)
         pred = build_and_verify_predictions(div_hist_db, quotes, cal_today, date_str, con)
         top = attribute_top_movers(quotes, date_str, notices, zt, strong, lhb, global_news, industry_map, news_fn)
+        extra = analyze_bids_and_policy(date_str, notices, cctv, cls_news, policy_brief,
+                                        quotes, sectors, industry_map, top.get("A", []))
 
         # 汇总与 top_movers 入库
         for m in ("A",):
@@ -149,6 +155,13 @@ def main():
                              ["trade_date", "market", "rank", "code", "name", "pct_chg", "price",
                               "amount", "reason_cat", "reason", "evidence", "confidence", "source"],
                              ["trade_date", "market", "rank"])
+        bid_cols = ["trade_date", "code", "name", "title", "bid_type", "amount_text", "industry", "pct_chg", "url", "source"]
+        db.upsert_df(con, "bid_results", pd.DataFrame([{"trade_date": date_str, **r} for r in extra["bid_records"]]),
+                     bid_cols, ["trade_date", "code", "title"])
+        pol_cols = ["trade_date", "policy", "law", "authority", "direction", "industries", "impact",
+                    "sector_reaction", "stock_reaction", "excerpt", "source"]
+        db.upsert_df(con, "policy_impacts", pd.DataFrame([{"trade_date": date_str, **r} for r in extra["policy_records"]]),
+                     pol_cols, ["trade_date", "policy", "law"])
         con.execute("INSERT INTO run_log (trade_date, started_at, finished_at, status, message) VALUES (?,?,?,?,?)",
                     (date_str, started, now_str(), "OK", f"quotes={len(quotes)}, div_today={len(div['records'])}, pred_new={pred['new_count']}"))
 
@@ -157,10 +170,11 @@ def main():
             "GitHub 开源库 akfamily/akshare",
             "腾讯行情 / 新浪行情 / 新浪指数",
             "百度股市通分红日历",
-            "东方财富分红送配 / 公告 / 涨停池 / 强势股池 / 龙虎榜 / 新闻",
+            "东方财富分红送配 / 公告 / 涨停池 / 强势股池 / 龙虎榜 / 新闻 / 财经政策",
+            "央视《新闻联播》 / 财联社电报（中央新闻与政策法规）",
         ]
-        md = report.build_markdown(date_str, ov, div, pred, top, len(notices), sources)
-        html_text = report.build_html(date_str, ov, div, pred, top, sources)
+        md = report.build_markdown(date_str, ov, div, pred, top, len(notices), sources, extra)
+        html_text = report.build_html(date_str, ov, div, pred, top, sources, extra)
         (REPORT_DIR / f"{date_str}.md").write_text(md, encoding="utf-8")
         (REPORT_DIR / f"{date_str}.html").write_text(html_text, encoding="utf-8")
         report.build_index()

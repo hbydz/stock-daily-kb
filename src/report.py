@@ -37,8 +37,35 @@ def _md_table(headers: list[str], rows: list[list]) -> str:
     return "\n".join(out)
 
 
+def _extra_html(extra: dict) -> str:
+    bid_rows = "".join(
+        f"""<tr><td class="mono">{_esc(r['code'])}</td><td>{_esc(r['name'])}</td>
+        <td>{_esc(r['bid_type'])}</td><td>{_esc(r['amount_text'])}</td><td>{_esc(r['industry'])}</td>
+        <td class="{_cls(r['pct_chg'])}">{_pct(r['pct_chg'])}</td>
+        <td class="small">{_esc(r['title'])}</td>
+        <td>{f"<a href='{_esc(r['url'])}' target='_blank'>原文</a>" if r['url'] else '-'}</td></tr>"""
+        for r in extra.get("bid_records", [])
+    ) or "<tr><td colspan='8'>当日暂无招投标结果类公告</td></tr>"
+    pol_rows = "".join(
+        f"""<tr><td>{_esc(r['policy'])}</td><td>{_esc(r['law'])}</td><td>{_esc(r['authority'])}</td>
+        <td>{_esc(r['direction'])}</td><td>{_esc(r['industries'])}</td><td class="small">{_esc(r['impact'])}</td>
+        <td class="small">{_esc(r['sector_reaction'])}</td><td class="small">{_esc(r['stock_reaction'])}</td>
+        <td>{_esc(r['source'])}</td><td class="small">{_esc(r['excerpt'][:160])}</td></tr>"""
+        for r in extra.get("policy_records", [])
+    ) or "<tr><td colspan='10'>当日中央新闻未命中预设政策/法规关键词</td></tr>"
+    return f"""<h2>五、招投标结果与中央新闻对应政策/法规影响</h2>
+<p class="src">{_esc(extra['narrative'])}</p>
+<h3>5.1 当日招投标结果（上市公司公告）</h3>
+<div class="scroll"><table><thead><tr><th>代码</th><th>名称</th><th>类型</th><th>金额</th><th>所属行业</th>
+<th>当日涨跌</th><th>公告标题</th><th>原文</th></tr></thead><tbody>{bid_rows}</tbody></table></div>
+<h3>5.2 中央新闻对应政策/法规与行业影响</h3>
+<div class="scroll"><table><thead><tr><th>政策议题</th><th>对应法规/文件</th><th>机构</th><th>影响方向</th>
+<th>关联行业</th><th>影响逻辑</th><th>板块当日表现</th><th>涨幅前100响应</th><th>来源</th><th>原文摘录</th>
+</tr></thead><tbody>{pol_rows}</tbody></table></div>"""
+
+
 def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
-                   notices_count: int, sources: list[str]) -> str:
+                   notices_count: int, sources: list[str], extra: dict | None = None) -> str:
     lines = [f"# 每日股票个人知识库 · {date_str}", "",
              f"> 生成时间：{now_str()}（北京时间）｜范围：沪深A股｜数据源：GitHub 开源库 akshare", ""]
     lines.append("## TL;DR 结论速览")
@@ -51,6 +78,8 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
     lines.append(f"- **当日分红**：{div['narrative']}")
     lines.append(f"- **预测核验**：{pred['narrative']}")
     lines.append(f"- **涨幅前100归因**：{top['narrative']}")
+    if extra:
+        lines.append(f"- **招投标与政策影响**：{extra['narrative']}")
     lines.append("")
 
     lines.append("## 一、上市公司标的概况")
@@ -170,6 +199,32 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
              r["reason_cat"], r["confidence"], r["reason"]] for r in rows_m]))
         lines.append("")
 
+    if extra:
+        lines.append("## 五、招投标结果与中央新闻对应政策/法规影响")
+        lines.append("")
+        lines.append(extra["narrative"])
+        lines.append("")
+        lines.append("### 5.1 当日招投标结果（上市公司公告）")
+        lines.append("")
+        lines.append("> 口径：筛选东财当日公告中标题含「中标/预中标/中选/招标结果/成交结果/重大合同/采购合同/框架协议」的沪深A股标的；"
+                     "金额仅在标题明示时摘录，其余标注以公告正文为准，不臆造金额。")
+        lines.append("")
+        bid_rows = [[r["code"], r["name"], r["bid_type"], r["amount_text"], r["industry"],
+                     _pct(r["pct_chg"]), r["title"], r["url"]] for r in extra["bid_records"]]
+        lines.append(_md_table(["代码", "名称", "类型", "金额", "所属行业", "当日涨跌", "公告标题", "原文链接"], bid_rows or [["-", "当日暂无招投标结果类公告", "-", "-", "-", "-", "-", "-"]]))
+        lines.append("")
+        lines.append("### 5.2 中央新闻对应政策/法规与行业影响")
+        lines.append("")
+        lines.append("> 口径：以央视《新闻联播》全文为主，辅以财联社电报与东财财经政策；仅在原文命中政策/法规关键词时输出，"
+                     "并核对当日行业板块与涨幅前100个股的实际响应。影响方向为规则化推断，非投资建议。")
+        lines.append("")
+        pol_rows = [[r["policy"], r["law"], r["authority"], r["direction"], r["industries"],
+                     r["impact"], r["sector_reaction"], r["stock_reaction"], r["source"], r["excerpt"][:140]]
+                    for r in extra["policy_records"]]
+        lines.append(_md_table(["政策议题", "对应法规/文件", "机构", "影响方向", "关联行业", "影响逻辑", "板块当日表现", "涨幅前100响应", "来源", "原文摘录"],
+                               pol_rows or [["当日中央新闻未命中预设政策/法规关键词", "-", "-", "-", "-", "-", "-", "-", "-", "-"]]))
+        lines.append("")
+
     lines.append("## 数据来源与免责声明")
     lines.append("")
     lines.append("数据源：" + "；".join(sources) + "。所有行情与分红数据均来自公开接口，时点为 " + date_str + "。")
@@ -179,7 +234,8 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
     return "\n".join(lines)
 
 
-def build_html(date_str: str, ov: dict, div: dict, pred: dict, top: dict, sources: list[str]) -> str:
+def build_html(date_str: str, ov: dict, div: dict, pred: dict, top: dict, sources: list[str],
+               extra: dict | None = None) -> str:
     cards = []
     for m in ("A",):
         o = ov.get(m, {})
@@ -200,6 +256,12 @@ def build_html(date_str: str, ov: dict, div: dict, pred: dict, top: dict, source
       <div class="kpi"><span>{'%.1f%%' % pred['hit_rate'] if pred['hit_rate'] is not None else '-'}</span><small>命中率(±{PREDICTION_WINDOW_DAYS}天)</small></div>
       <div class="meta">累计 {pred['total']} 条 · 已核验 {pred['resolved']} · 待核验 {pred['pending']} · 正常率 {'%.1f%%' % pred['normal_rate'] if pred['normal_rate'] is not None else '-'}</div>
     </div>""")
+    if extra:
+        cards.append(f"""<div class="card">
+          <div class="card-t">招投标结果 / 政策法规</div>
+          <div class="kpi"><span>{extra['bid_count']} / {extra['policy_count']}</span><small>中标公告 / 政策议题</small></div>
+          <div class="meta">中央新闻 {extra['news_count']} 条（联播 {extra['cctv_count']} 条）</div>
+        </div>""")
 
     # 行业板块横向条形图（纯 CSS，离线可用，无 JS 语法风险）
     sec_html = ""
@@ -276,7 +338,7 @@ a{{color:var(--accent)}}</style></head><body><div class="wrap">
 <h1>每日股票个人知识库 · {date_str}</h1>
 <div class="sub">生成时间：{now_str()}（北京时间）｜范围：沪深A股｜数据源：GitHub 开源库 akshare</div>
 <div class="cards">{''.join(cards)}</div>
-<div class="narr"><b>今日结论</b><br>{_esc(div['narrative'])}<br>{_esc(pred['narrative'])}<br>{_esc(top['narrative'])}</div>
+<div class="narr"><b>今日结论</b><br>{_esc(div['narrative'])}<br>{_esc(pred['narrative'])}<br>{_esc(top['narrative'])}{('<br>' + _esc(extra['narrative'])) if extra else ''}</div>
 {sec_html}
 <h2>一、上市公司标的概况</h2>
 {''.join(f"<div class='narr'><b>沪深A股</b>：{_esc(ov[m]['narrative'])}</div>" for m in ('A',) if ov.get(m,{}).get('available'))}
@@ -289,6 +351,7 @@ a{{color:var(--accent)}}</style></head><body><div class="wrap">
 <div class="scroll"><table><thead><tr><th>市场</th><th>代码</th><th>名称</th><th>预测除息日</th><th>实际除息日</th><th>偏差(天)</th><th>判定</th></tr></thead><tbody>{pred_rows}</tbody></table></div>
 <h2>四、当日涨幅前 100 名及上涨原因</h2>
 {top_table('A', '沪深A股涨幅前 100')}
+{_extra_html(extra) if extra else ''}
 <div class="disc"><b>数据来源</b>：{_esc('；'.join(sources))}。<br>
 <b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</div>
 </div></body></html>"""
