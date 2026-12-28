@@ -12,8 +12,8 @@ SQLITE_PATH = DATA_DIR / "kb.sqlite3"
 for _d in (DATA_DIR, REPORT_DIR, LOG_DIR, CACHE_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
-# 范围：沪深A股 + 港股（用户确认）
-MARKETS = ("A", "HK")
+# 范围：仅沪深A股（用户确认，已去掉港股）
+MARKETS = ("A",)
 TOP_N = 100
 
 # 分红预测判定口径

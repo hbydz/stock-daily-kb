@@ -40,15 +40,14 @@ def _md_table(headers: list[str], rows: list[list]) -> str:
 def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
                    notices_count: int, sources: list[str]) -> str:
     lines = [f"# 每日股票个人知识库 · {date_str}", "",
-             f"> 生成时间：{now_str()}（北京时间）｜范围：沪深A股 + 港股｜数据源：GitHub 开源库 akshare", ""]
+             f"> 生成时间：{now_str()}（北京时间）｜范围：沪深A股｜数据源：GitHub 开源库 akshare", ""]
     lines.append("## TL;DR 结论速览")
     lines.append("")
-    for m in ("A", "HK"):
+    for m in ("A",):
         o = ov.get(m, {})
         if o.get("available"):
-            lines.append(f"- **{'沪深A股' if m == 'A' else '港股'}**：覆盖 {o['total']:,} 只，上涨占比 {o['breadth']:.1f}%，"
-                         f"平均 {_pct(o['mean_pct'])}，成交 {o['amount_yi']:,.1f} 亿{'港元' if m == 'HK' else '元'}"
-                         + (f"，涨停 {o['limit_up']} 只" if m == "A" else "") + "。")
+            lines.append(f"- **沪深A股**：覆盖 {o['total']:,} 只，上涨占比 {o['breadth']:.1f}%，"
+                         f"平均 {_pct(o['mean_pct'])}，成交 {o['amount_yi']:,.1f} 亿元，涨停 {o['limit_up']} 只。")
     lines.append(f"- **当日分红**：{div['narrative']}")
     lines.append(f"- **预测核验**：{pred['narrative']}")
     lines.append(f"- **涨幅前100归因**：{top['narrative']}")
@@ -56,12 +55,12 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
 
     lines.append("## 一、上市公司标的概况")
     lines.append("")
-    for m in ("A", "HK"):
+    for m in ("A",):
         o = ov.get(m, {})
         if not o.get("available"):
-            lines.append(f"### {'沪深A股' if m == 'A' else '港股'}：数据源暂不可用，本日不生成推断。")
+            lines.append("### 沪深A股：数据源暂不可用，本日不生成推断。")
             continue
-        lines.append(f"### {'沪深A股' if m == 'A' else '港股'}")
+        lines.append("### 沪深A股")
         lines.append("")
         lines.append(o["narrative"])
         lines.append("")
@@ -94,7 +93,7 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
     lines.append("")
     lines.append(div["narrative"])
     lines.append("")
-    lines.append("> 口径：以「除权除息日 / 除净日」为当日实际分红标的；每只标的列出往年除权日与对应报告期，"
+    lines.append("> 口径：以「除权除息日」为当日实际分红标的；每只标的列出往年除权日与对应报告期，"
                  "并统计「预案公告日 → 除权除息日」中位间隔。来源：百度股市通分红日历 + 东方财富分红送配（akshare）。")
     lines.append("")
     rows = []
@@ -159,9 +158,9 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
             for r in pred["upcoming"]]))
         lines.append("")
 
-    for m in ("A", "HK"):
+    for m in ("A",):
         rows_m = top.get(m, [])
-        lines.append(f"## 四、当日涨幅前 100 名及上涨原因 · {'沪深A股' if m == 'A' else '港股'}")
+        lines.append("## 四、当日涨幅前 100 名及上涨原因 · 沪深A股")
         lines.append("")
         lines.append(f"> 共 {len(rows_m)} 只；归因依据：当日公告（{notices_count} 条）、涨停池/强势股池、龙虎榜、量价特征，"
                      "无明确证据时标注「未识别明确催化」，不臆造原因。")
@@ -182,19 +181,19 @@ def build_markdown(date_str: str, ov: dict, div: dict, pred: dict, top: dict,
 
 def build_html(date_str: str, ov: dict, div: dict, pred: dict, top: dict, sources: list[str]) -> str:
     cards = []
-    for m in ("A", "HK"):
+    for m in ("A",):
         o = ov.get(m, {})
         if not o.get("available"):
             continue
         cards.append(f"""<div class="card">
-          <div class="card-t">{'沪深A股' if m == 'A' else '港股'}标的概况</div>
+          <div class="card-t">沪深A股标的概况</div>
           <div class="kpi"><span class="{_cls(o['mean_pct'])}">{_pct(o['mean_pct'])}</span><small>平均涨跌幅</small></div>
-          <div class="meta">覆盖 {o['total']:,} 只 · 上涨 {o['breadth']:.1f}% · 涨/跌 {o['up']}/{o['down']} · 成交 {o['amount_yi']:,.1f} 亿{'港元' if m=='HK' else '元'}</div>
+          <div class="meta">覆盖 {o['total']:,} 只 · 上涨 {o['breadth']:.1f}% · 涨/跌 {o['up']}/{o['down']} · 成交 {o['amount_yi']:,.1f} 亿元</div>
         </div>""")
     cards.append(f"""<div class="card">
       <div class="card-t">当日分红（除权除息）</div>
-      <div class="kpi"><span>{div['a_count'] + div['hk_count']}</span><small>只标的</small></div>
-      <div class="meta">A股 {div['a_count']} · 港股 {div['hk_count']} · 可关联历史 {sum(1 for r in div['records'] if r['history_years']>0)} 只</div>
+      <div class="kpi"><span>{div['a_count']}</span><small>只标的</small></div>
+      <div class="meta">沪深A股 {div['a_count']} · 可关联历史 {sum(1 for r in div['records'] if r['history_years']>0)} 只</div>
     </div>""")
     cards.append(f"""<div class="card">
       <div class="card-t">分红预测核验</div>
@@ -275,14 +274,14 @@ details{{background:var(--card);border:1px solid var(--line);border-radius:8px;m
 .src{{color:var(--muted);font-size:12px}}.disc{{margin-top:28px;padding:14px;background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;font-size:12px;color:#6b4e00}}
 a{{color:var(--accent)}}</style></head><body><div class="wrap">
 <h1>每日股票个人知识库 · {date_str}</h1>
-<div class="sub">生成时间：{now_str()}（北京时间）｜范围：沪深A股 + 港股｜数据源：GitHub 开源库 akshare</div>
+<div class="sub">生成时间：{now_str()}（北京时间）｜范围：沪深A股｜数据源：GitHub 开源库 akshare</div>
 <div class="cards">{''.join(cards)}</div>
 <div class="narr"><b>今日结论</b><br>{_esc(div['narrative'])}<br>{_esc(pred['narrative'])}<br>{_esc(top['narrative'])}</div>
 {sec_html}
 <h2>一、上市公司标的概况</h2>
-{''.join(f"<div class='narr'><b>{'沪深A股' if m=='A' else '港股'}</b>：{_esc(ov[m]['narrative'])}</div>" for m in ('A','HK') if ov.get(m,{}).get('available'))}
+{''.join(f"<div class='narr'><b>沪深A股</b>：{_esc(ov[m]['narrative'])}</div>" for m in ('A',) if ov.get(m,{}).get('available'))}
 <h2>二、当日分红统计与历年分红日期对应关系</h2>
-<p class="src">{_esc(div['narrative'])}｜口径：除权除息日 / 除净日；来源：百度股市通分红日历 + 东方财富分红送配</p>
+<p class="src">{_esc(div['narrative'])}｜口径：除权除息日；来源：百度股市通分红日历 + 东方财富分红送配</p>
 <div class="scroll"><table><thead><tr><th>市场</th><th>代码</th><th>名称</th><th>分红</th><th>报告期/除权日</th><th>公告→除息中位天数</th><th>历年分红日期对应关系</th></tr></thead><tbody>{div_rows}</tbody></table></div>
 <h2>三、去年分红、今年未分红：预测与正确率核验</h2>
 <p class="src">{_esc(pred['narrative'])}｜判定窗口 ±{PREDICTION_WINDOW_DAYS} 天，正常 ±{PREDICTION_NORMAL_DAYS} 天；预测首次冻结不回改</p>
@@ -290,7 +289,6 @@ a{{color:var(--accent)}}</style></head><body><div class="wrap">
 <div class="scroll"><table><thead><tr><th>市场</th><th>代码</th><th>名称</th><th>预测除息日</th><th>实际除息日</th><th>偏差(天)</th><th>判定</th></tr></thead><tbody>{pred_rows}</tbody></table></div>
 <h2>四、当日涨幅前 100 名及上涨原因</h2>
 {top_table('A', '沪深A股涨幅前 100')}
-{top_table('HK', '港股涨幅前 100')}
 <div class="disc"><b>数据来源</b>：{_esc('；'.join(sources))}。<br>
 <b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</div>
 </div></body></html>"""

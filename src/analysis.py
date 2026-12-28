@@ -37,30 +37,28 @@ def _fmt(v, digits=2, suffix=""):
 
 def analyze_market_overview(quotes: pd.DataFrame, indices: pd.DataFrame,
                             sectors: pd.DataFrame, industry_map: dict[str, str]) -> dict:
-    """沪深A股 + 港股每日标的全貌与结构分析。"""
+    """沪深A股每日标的全貌与结构分析。"""
     result = {}
     for market in MARKETS:
         q = quotes[quotes["market"] == market].copy() if "market" in quotes.columns else pd.DataFrame()
         if q.empty:
             result[market] = {"available": False}
             continue
-        q["industry"] = q["code"].map(industry_map) if market == "A" else ""
+        q["industry"] = q["code"].map(industry_map)
         pct = pd.to_numeric(q["pct_chg"], errors="coerce")
         up = int((pct > 0).sum())
         down = int((pct < 0).sum())
         flat = int((pct == 0).sum())
-        # 涨跌停口径：A股主板 ±10%，创业板/科创板 ±20%，ST ±5%；港股不设涨跌幅限制
-        limit_up = limit_down = 0
-        if market == "A":
-            names = q["name"].astype(str)
-            is_st = names.str.contains("ST", case=False, na=False)
-            is_20 = q["code"].astype(str).str.startswith(("30", "68"))
-            import numpy as np
-            cap = np.where(is_20, 19.8, np.where(is_st, 4.8, 9.8))
-            limit_up = int((pct >= cap).sum())
-            limit_down = int((pct <= -cap).sum())
+        # 涨跌停口径：A股主板 ±10%，创业板/科创板 ±20%，ST ±5%
+        names = q["name"].astype(str)
+        is_st = names.str.contains("ST", case=False, na=False)
+        is_20 = q["code"].astype(str).str.startswith(("30", "68"))
+        import numpy as np
+        cap = np.where(is_20, 19.8, np.where(is_st, 4.8, 9.8))
+        limit_up = int((pct >= cap).sum())
+        limit_down = int((pct <= -cap).sum())
         amount = pd.to_numeric(q["amount"], errors="coerce").fillna(0)
-        unit = 1e8 if market == "A" else 1e8  # 统一为「亿元」（港股为港元，单独标注）
+        unit = 1e8
         mv = pd.to_numeric(q["total_mv"], errors="coerce") if "total_mv" in q else pd.Series(dtype=float)
         q["mv_group"] = pd.qcut(mv.rank(method="first"), 4, labels=["小市值", "中小市值", "中大市值", "大市值"]) if mv.notna().sum() > 100 else ""
         group_stats = []
@@ -70,23 +68,20 @@ def analyze_market_overview(quotes: pd.DataFrame, indices: pd.DataFrame,
                 group_stats.append({"group": g, "count": len(sub), "mean_pct": float(pd.to_numeric(sub["pct_chg"], errors="coerce").mean())})
 
         idx = indices[indices["market"] == market].copy() if not indices.empty else pd.DataFrame()
-        sec = pd.DataFrame()
-        if market == "A" and not sectors.empty and "pct_chg" in sectors.columns:
-            sec = sectors.sort_values("pct_chg", ascending=False).head(8)
+        sec = sectors.sort_values("pct_chg", ascending=False).head(8) if not sectors.empty and "pct_chg" in sectors.columns else pd.DataFrame()
         breadth = up / max(up + down + flat, 1) * 100
         mean_pct = float(pct.mean())
         median_pct = float(pct.median())
         narrative = (
-            f"{'沪深A股' if market == 'A' else '港股'}共覆盖 {len(q):,} 只标的，"
+            f"沪深A股共覆盖 {len(q):,} 只标的，"
             f"上涨 {up:,} 只、下跌 {down:,} 只、平盘 {flat:,} 只，上涨占比 {breadth:.1f}%；"
             f"平均涨跌幅 {mean_pct:+.2f}%，中位数 {median_pct:+.2f}%；"
-            f"合计成交额 {amount.sum()/unit:,.1f} 亿元{'（港元）' if market == 'HK' else ''}。"
+            f"合计成交额 {amount.sum()/unit:,.1f} 亿元。"
+            f"涨停 {limit_up} 只、跌停 {limit_down} 只。"
         )
-        if market == "A":
-            narrative += f"涨停 {limit_up} 只、跌停 {limit_down} 只。"
-            if not sec.empty:
-                top_s = sec.iloc[0]
-                narrative += f"行业板块领涨为「{top_s['sector']}」{float(top_s['pct_chg']):+.2f}%。"
+        if not sec.empty:
+            top_s = sec.iloc[0]
+            narrative += f"行业板块领涨为「{top_s['sector']}」{float(top_s['pct_chg']):+.2f}%。"
         if breadth >= 60 and mean_pct > 0:
             narrative += "市场广度偏强，赚钱效应扩散。"
         elif breadth <= 40 and mean_pct < 0:
@@ -102,7 +97,7 @@ def analyze_market_overview(quotes: pd.DataFrame, indices: pd.DataFrame,
             "available": True, "total": len(q), "up": up, "down": down, "flat": flat,
             "breadth": breadth, "mean_pct": mean_pct, "median_pct": median_pct,
             "limit_up": limit_up, "limit_down": limit_down,
-            "amount_yi": float(amount.sum() / unit), "amount_unit": "亿港元" if market == "HK" else "亿元",
+            "amount_yi": float(amount.sum() / unit), "amount_unit": "亿元",
             "indices": idx.to_dict("records"), "sectors": sec.to_dict("records"),
             "mv_groups": group_stats, "narrative": narrative,
             "advancers": q.sort_values("pct_chg", ascending=False).head(10)[["code", "name", "pct_chg", "price"]].to_dict("records"),
@@ -195,10 +190,9 @@ def analyze_dividends(calendar_today: pd.DataFrame, div_hist: pd.DataFrame,
             })
 
     a_cnt = sum(1 for r in records if r["market"] == "A")
-    hk_cnt = sum(1 for r in records if r["market"] == "HK")
     with_hist = sum(1 for r in records if r["history_years"] > 0)
     narrative = (
-        f"当日（{today}）共 {len(records)} 只标的除权除息：沪深A股 {a_cnt} 只、港股 {hk_cnt} 只；"
+        f"当日（{today}）沪深A股共 {len(records)} 只标的除权除息；"
         f"其中 {with_hist} 只可关联到历史分红记录。"
     )
     if period_map:
@@ -209,7 +203,7 @@ def analyze_dividends(calendar_today: pd.DataFrame, div_hist: pd.DataFrame,
         narrative += "。"
 
     return {"date": today, "records": records, "period_map": period_map,
-            "a_count": a_cnt, "hk_count": hk_cnt, "narrative": narrative}
+            "a_count": a_cnt, "narrative": narrative}
 
 
 def _period_type(p: str) -> str:
@@ -222,10 +216,6 @@ def _period_type(p: str) -> str:
         return "三季报分红"
     if "03-31" in s:
         return "一季报分红"
-    if "年度" in s:
-        return "港股年度分配"
-    if "中期" in s:
-        return "港股中期分配"
     if "特别" in s:
         return "特别分红"
     return "其他/未分类"
@@ -493,7 +483,7 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
                          zt: pd.DataFrame, strong: pd.DataFrame, lhb: pd.DataFrame,
                          global_news: pd.DataFrame, industry_map: dict[str, str],
                          news_fetcher=None) -> dict:
-    """涨幅前100名（A股/港股分别取前100），基于公告、涨停池、龙虎榜、板块与量价做证据化归因。"""
+    """沪深A股涨幅前100名，基于公告、涨停池、龙虎榜、板块与量价做证据化归因。"""
     zt_map = {}
     if not zt.empty and "代码" in zt.columns:
         for _, r in zt.iterrows():
@@ -586,11 +576,6 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
                 parts.append(f"换手率{turnover:.1f}%")
             if pd.notna(inflow) and abs(inflow) > 0:
                 parts.append(f"主力净流入{inflow/1e8:+.2f}亿")
-            if market == "HK":
-                op = pd.to_numeric(r.get("price_open"), errors="coerce")
-                prev = pd.to_numeric(r.get("price_prev"), errors="coerce")
-                if pd.notna(op) and pd.notna(prev) and prev > 0:
-                    parts.append(f"跳空高开{(op/prev-1)*100:+.2f}%")
             if parts:
                 ev.append("量价：" + "、".join(parts))
             if pd.notna(vol_ratio) and vol_ratio >= 1.5:
@@ -622,13 +607,11 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
         result[market] = rows
 
     a_top = result.get("A", [])
-    hk_top = result.get("HK", [])
     a_known = sum(1 for r in a_top if r["reason_cat"] != "未识别明确催化（量价/市场情绪）")
     narrative = (
         f"当日涨幅前 {len(a_top)} 名沪深A股中，{a_known} 只找到可追溯的公告/涨停/席位/量价证据"
-        f"（{a_known/len(a_top)*100:.0f}%）；港股前 {len(hk_top)} 名主要依据量价与跳空特征归因，"
-        "港股缺少逐股公告与龙虎榜覆盖，已明确标注证据边界。"
+        f"（{a_known/len(a_top)*100:.0f}%）；其余标注「未识别明确催化」，不臆造原因。"
     )
     if global_titles:
         narrative += f" 当日全球财经快讯共 {len(global_titles)} 条作为市场背景。"
-    return {"date": date_str, "A": a_top, "HK": hk_top, "narrative": narrative}
+    return {"date": date_str, "A": a_top, "narrative": narrative}

@@ -1,8 +1,8 @@
 """GitHub 开源库 akshare 取数层：多源降级 + 失败不编造。
 
 数据源（均为 GitHub 开源项目 akfamily/akshare 封装的公开接口）：
-- 腾讯行情 / 新浪行情：沪深A股、港股快照、指数
-- 百度股市通分红日历：当日除权除息（A股+港股）
+- 腾讯行情 / 新浪行情：沪深A股快照、指数
+- 百度股市通分红日历：当日除权除息（A股）
 - 东方财富数据中心：历年分红送配方案、公告、涨停池、龙虎榜、个股新闻、全球快讯
 """
 import logging
@@ -95,39 +95,8 @@ def fetch_a_spot() -> pd.DataFrame:
     return pd.DataFrame()
 
 
-def fetch_hk_spot() -> pd.DataFrame:
-    """港股快照：优先新浪，降级东财 push2。"""
-    df = safe_call("港股快照-新浪", ak.stock_hk_spot_sina)
-    if not df.empty:
-        out = pd.DataFrame({
-            "code": df["代码"].astype(str).str.zfill(5),
-            "name": df["中文名称"].astype(str),
-            "price": _num(df, "最新价"),
-            "pct_chg": _num(df, "涨跌幅"),
-            "amount": _num(df, "成交额"),
-            "price_prev": _num(df, "昨收"),
-            "price_open": _num(df, "今开"),
-            "price_high": _num(df, "最高"),
-            "price_low": _num(df, "最低"),
-            "source": "新浪港股(akshare)",
-        })
-        return out
-
-    df = safe_call("港股快照-东财", ak.stock_hk_spot_em)
-    if not df.empty:
-        rename = {
-            "代码": "code", "名称": "name", "最新价": "price", "涨跌幅": "pct_chg",
-            "成交额": "amount", "换手率": "turnover", "总市值": "total_mv",
-        }
-        out = df.rename(columns=rename).copy()
-        out["code"] = out["code"].astype(str).str.zfill(5)
-        out["source"] = "东方财富港股(akshare)"
-        return out
-    return pd.DataFrame()
-
-
 def fetch_indices() -> pd.DataFrame:
-    """A股与港股主要指数快照。"""
+    """A股主要指数快照。"""
     frames = []
     a = safe_call("A股指数-新浪", ak.index_zh_spot_sina)
     if not a.empty:
@@ -135,12 +104,6 @@ def fetch_indices() -> pd.DataFrame:
         sub = a[a["代码"].isin(keep)].copy()
         sub["market"] = "A"
         frames.append(sub.rename(columns={"代码": "code", "名称": "name", "最新价": "price", "涨跌幅": "pct_chg", "成交额": "amount"}))
-    h = safe_call("港股指数-新浪", ak.index_hk_spot_sina)
-    if not h.empty:
-        keep_names = ["恒生指数", "恒生科技指数", "国企指数", "恒生综合指数"]
-        sub = h[h["名称"].isin(keep_names)].copy()
-        sub["market"] = "HK"
-        frames.append(sub.rename(columns={"代码": "code", "名称": "name", "最新价": "price", "涨跌幅": "pct_chg"}))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
@@ -195,14 +158,14 @@ def refresh_industry_map_from_pools(date_str: str) -> dict[str, str]:
 
 
 def fetch_daily_dividend_calendar(date_str: str) -> pd.DataFrame:
-    """百度股市通当日除权除息日历，覆盖 A 股与港股。"""
+    """百度股市通当日除权除息日历，仅保留沪深A股。"""
     d = compact_date(date_str)
     df = safe_call(f"分红日历-{date_str}", lambda: ak.stock_calendar_dividend_baidu(date=d), retries=1)
     if df.empty:
         return pd.DataFrame()
     out = pd.DataFrame({
-        "market": df["交易所"].astype(str).str.upper().map({"SH": "A", "SZ": "A", "HK": "HK", "BJ": "A"}),
-        "code": df.apply(lambda r: str(r["股票代码"]).zfill(5 if str(r["交易所"]).upper() == "HK" else 6), axis=1),
+        "market": df["交易所"].astype(str).str.upper().map({"SH": "A", "SZ": "A", "BJ": "A"}),
+        "code": df["股票代码"].astype(str).str.zfill(6),
         "name": df["股票简称"].astype(str),
         "ex_date": df["除权日"].astype(str),
         "cash_text": df["分红"].fillna("-").astype(str),
@@ -247,31 +210,6 @@ def fetch_a_dividend_periods(years_back: int = 7) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
 
-def fetch_hk_dividend_history(codes: list[str], max_codes: int = 200) -> pd.DataFrame:
-    """港股逐股派息历史（除净日、财政年度、分配类型）。控制请求数，避免触发限流。"""
-    frames = []
-    for code in codes[:max_codes]:
-        df = safe_call(f"港股派息-{code}", lambda c=code: ak.stock_hk_dividend_payout_em(symbol=c), retries=0)
-        if df.empty or "除净日" not in df.columns:
-            continue
-        ex = pd.to_datetime(df["除净日"], errors="coerce").dt.strftime("%Y-%m-%d")
-        sub = pd.DataFrame({
-            "market": "HK",
-            "code": str(code).zfill(5),
-            "name": "",
-            "report_period": df["财政年度"].astype(str),
-            "ann_date": pd.to_datetime(df["最新公告日期"], errors="coerce").dt.strftime("%Y-%m-%d"),
-            "ex_date": ex,
-            "cash_per10": pd.NA,
-            "cash_text": df["分红方案"].astype(str),
-            "progress": df["分配类型"].astype(str),
-            "source": "东方财富港股派息(akshare)",
-        })
-        frames.append(sub[sub["ex_date"].notna()])
-        time.sleep(0.08)
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
-
-
 def fetch_notices(date_str: str) -> pd.DataFrame:
     df = safe_call(f"每日公告-{date_str}", lambda: ak.stock_notice_report(symbol="全部", date=compact_date(date_str)), retries=1)
     if df.empty:
@@ -300,14 +238,10 @@ def fetch_global_news() -> pd.DataFrame:
     return safe_call("全球财经快讯", ak.stock_news_global_em, retries=1)
 
 
-def fetch_kline(code: str, market: str, days: int = 30) -> pd.DataFrame:
+def fetch_kline(code: str, market: str = "A", days: int = 30) -> pd.DataFrame:
     end = compact_date(today_str())
     start = compact_date((datetime.now(CST) - timedelta(days=days * 2)).strftime("%Y-%m-%d"))
-    if market == "A":
-        return safe_call(f"A股K线-{code}", lambda: ak.stock_zh_a_hist_em(
-            symbol=code, period="daily", start_date=start, end_date=end, adjust=""
-        ), retries=0)
-    return safe_call(f"港股K线-{code}", lambda: ak.stock_hk_hist_em(
+    return safe_call(f"A股K线-{code}", lambda: ak.stock_zh_a_hist_em(
         symbol=code, period="daily", start_date=start, end_date=end, adjust=""
     ), retries=0)
 

@@ -39,7 +39,6 @@ def parse_args():
     p.add_argument("--once-per-day", action="store_true")
     p.add_argument("--no-sqlite", action="store_true", help="GitHub Actions 模式：状态存 CSV")
     p.add_argument("--skip-news", action="store_true", help="跳过个股新闻抓取（更快）")
-    p.add_argument("--hk-backfill", type=int, default=120, help="首次运行回补港股派息历史的最大标的数")
     return p.parse_args()
 
 
@@ -60,30 +59,17 @@ def main():
         if args.no_sqlite:
             db.load_state_csvs(con)
 
-        # ---- 1. 行情与板块 ----
-        q_a = fetch.fetch_a_spot()
-        q_hk = fetch.fetch_hk_spot()
-        q_a["market"] = "A"
-        q_hk["market"] = "HK"
-        quotes = pd.concat([q_a, q_hk], ignore_index=True)
+        # ---- 1. 行情与板块（仅沪深A股） ----
+        quotes = fetch.fetch_a_spot()
+        quotes["market"] = "A"
         indices = fetch.fetch_indices()
         sectors = fetch.fetch_sector_spot()
         industry_map = fetch.refresh_industry_map_from_pools(date_str)
 
-        # ---- 2. 分红日历与历史 ----
+        # ---- 2. 分红日历与历史（仅沪深A股） ----
         cal_today = fetch.fetch_daily_dividend_calendar(date_str)
-        div_a = fetch.fetch_a_dividend_periods(years_back=7)
-        # 港股历史：优先回补成交额靠前的港股，并覆盖当日除息标的
-        hk_codes = []
-        if not cal_today.empty:
-            hk_codes.extend(cal_today[cal_today["market"] == "HK"]["code"].astype(str).tolist())
-        if not q_hk.empty:
-            top_hk = q_hk.sort_values("amount", ascending=False)["code"].astype(str).tolist()
-            hk_codes.extend(top_hk[:args.hk_backfill])
-        hk_codes = list(dict.fromkeys(hk_codes))
-        div_hk = fetch.fetch_hk_dividend_history(hk_codes, max_codes=max(args.hk_backfill, len(hk_codes)))
-        # 合并历史分红；当日日历同步写入 dividends 表（A/HK 全覆盖）
-        div_hist = pd.concat([div_a, div_hk], ignore_index=True)
+        div_hist = fetch.fetch_a_dividend_periods(years_back=7)
+        # 当日日历同步写入 dividends 表
         if not cal_today.empty:
             cal_div = pd.DataFrame({
                 "market": cal_today["market"], "code": cal_today["code"], "name": cal_today["name"],
@@ -136,7 +122,7 @@ def main():
         top = attribute_top_movers(quotes, date_str, notices, zt, strong, lhb, global_news, industry_map, news_fn)
 
         # 汇总与 top_movers 入库
-        for m in ("A", "HK"):
+        for m in ("A",):
             o = ov.get(m, {})
             if o.get("available"):
                 srow = {
