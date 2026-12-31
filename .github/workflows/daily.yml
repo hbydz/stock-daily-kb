@@ -37,22 +37,23 @@ jobs:
       - name: Run daily pipeline
         run: python src/run_daily.py --no-sqlite
 
+      - name: Sync reports to docs (GitHub Pages)
+        run: |
+          mkdir -p docs
+          rsync -a --delete reports/ docs/
+          touch docs/.nojekyll
+
+      - name: Ensure Pages enabled (branch /docs, best effort)
+        continue-on-error: true
+        run: |
+          curl -sS -o /dev/null -w "pages enable http=%{http_code}\n" -X POST \
+            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages" \
+            -d '{"source":{"branch":"main","path":"/docs"}}'
+
       - name: Commit knowledge base updates
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: daily stock knowledge base update"
-          file_pattern: "data/*.csv data/*.json reports/**"
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: reports
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+          file_pattern: "data/*.csv data/*.json reports/** docs/**"

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每日股票个人知识库 · 2026-12-28</title>
+<style>
+:root{--bg:#f7f8fa;--fg:#1f2329;--muted:#646a73;--line:#e5e6eb;--card:#fff;--up:#d93025;--down:#1a9d5b;--accent:#1d5fd0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:18px;margin:28px 0 12px;border-left:4px solid var(--accent);padding-left:10px}
+.sub{color:var(--muted);margin-bottom:20px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card-t{color:var(--muted);font-size:13px}.kpi{font-size:30px;font-weight:700;margin:6px 0 4px}
+.kpi small{font-size:12px;font-weight:400;color:var(--muted);margin-left:8px}.meta{color:var(--muted);font-size:12px}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--muted)}
+.narr{background:#eef4ff;border:1px solid #d6e4ff;border-radius:8px;padding:12px 14px;margin:14px 0}
+.bars{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+.bar-row{display:flex;align-items:center;gap:10px;margin:6px 0}.bar-name{width:110px;flex-shrink:0}
+.bar-track{flex:1;height:12px;background:#f0f1f3;border-radius:6px;overflow:hidden}.bar-fill{display:block;height:100%;border-radius:6px}
+.bar-fill.up{background:var(--up)}.bar-fill.down{background:var(--down)}.bar-val{width:66px;text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{background:#f2f4f7;color:var(--muted);font-weight:600;position:sticky;top:0}td.small{white-space:normal;min-width:260px;color:#4e5969}
+.mono{font-family:Consolas,monospace}.tag{padding:2px 8px;border-radius:10px;font-size:12px}.tag.ok{background:#e6f7ee;color:#0f8a4d}.tag.bad{background:#fdecec;color:#c9302c}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin:10px 0}summary{cursor:pointer;padding:12px 14px;font-weight:600}
+.src{color:var(--muted);font-size:12px}.disc{margin-top:28px;padding:14px;background:#fffbe6;border:1px solid #ffe58f;border-radius:8px;font-size:12px;color:#6b4e00}
+a{color:var(--accent)}</style></head><body><div class="wrap">
+<h1>每日股票个人知识库 · 2026-12-28</h1>
+<div class="sub">生成时间：2026-12-28 21:35:42（北京时间）｜范围：沪深A股｜数据源：GitHub 开源库 akshare</div>
+<div class="cards"><div class="card">
+          <div class="card-t">沪深A股标的概况</div>
+          <div class="kpi"><span class="down">-0.48%</span><small>平均涨跌幅</small></div>
+          <div class="meta">覆盖 5,225 只 · 上涨 36.5% · 涨/跌 1907/3140 · 成交 11,344.6 亿元</div>
+        </div><div class="card">
+      <div class="card-t">当日分红（除权除息）</div>
+      <div class="kpi"><span>5</span><small>只标的</small></div>
+      <div class="meta">沪深A股 5 · 可关联历史 5 只</div>
+    </div><div class="card">
+      <div class="card-t">分红预测核验</div>
+      <div class="kpi"><span>-</span><small>命中率(±7天)</small></div>
+      <div class="meta">累计 384 条 · 已核验 0 · 待核验 384 · 正常率 -</div>
+    </div><div class="card">
+          <div class="card-t">招投标结果 / 政策法规</div>
+          <div class="kpi"><span>6 / 10</span><small>中标公告 / 政策议题</small></div>
+          <div class="meta">中央新闻 31 条（联播 10 条）</div>
+        </div></div>
+<div class="narr"><b>今日结论</b><br>当日（2026-12-28）沪深A股共 5 只标的除权除息；其中 5 只可关联到历史分红记录。历年对应关系中，「年报分红」分红样本最多（23910 次），除权除息主要集中在 6月(10571), 5月(6094), 7月(5318)，预案公告到除息的中位间隔约 56 天。<br>实时预测累计冻结 384 条（本次新增 0 条），待核验 384 条，已到核验窗口 0 条：暂无到期样本，正确率将在预测日到达后逐日核验；同规则历史回测（2024、2025 年，无未来函数）共 7543 个样本，命中率 36.8%、正常率 21.9%、命中样本平均绝对偏差 3.1 天。预测首次生成即锁定，不随后续行情回改，保证正确率可审计。<br>当日涨幅前 100 名沪深A股中，86 只找到可追溯的公告/涨停/席位/量价证据（86%）；其余标注「未识别明确催化」，不臆造原因。 当日全球财经快讯共 200 条作为市场背景。<br>当日招投标结果类公告 6 条（中标结果 5、预中标 1、重大合同/订单 0）；中央新闻共采集 31 条（央视《新闻联播》10 条），按原文关键词识别政策/法规议题 10 项，并逐项对应到行业板块与涨幅前100个股表现。重点包括：招标投标法修订、人工智能立法、价格法修正、关税调整与进口暂定税率。政策影响为基于公开原文的规则化映射，不含未披露信息，不构成投资建议。</div>
+<h2>行业板块涨跌（2026-12-28）</h2><div class='bars'><div class="bar-row"><span class="bar-name">飞机制造</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:100.0%"></span></span>
+              <span class="bar-val up">+1.56%</span></div><div class="bar-row"><span class="bar-name">船舶制造</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:98.0%"></span></span>
+              <span class="bar-val up">+1.53%</span></div><div class="bar-row"><span class="bar-name">次新股</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:87.5%"></span></span>
+              <span class="bar-val up">+1.37%</span></div><div class="bar-row"><span class="bar-name">物资外贸</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:79.3%"></span></span>
+              <span class="bar-val up">+1.24%</span></div><div class="bar-row"><span class="bar-name">钢铁行业</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:75.3%"></span></span>
+              <span class="bar-val up">+1.17%</span></div><div class="bar-row"><span class="bar-name">纺织机械</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:61.4%"></span></span>
+              <span class="bar-val up">+0.96%</span></div><div class="bar-row"><span class="bar-name">电力行业</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:51.0%"></span></span>
+              <span class="bar-val up">+0.80%</span></div><div class="bar-row"><span class="bar-name">玻璃行业</span>
+              <span class="bar-track"><span class="bar-fill up" style="width:50.1%"></span></span>
+              <span class="bar-val up">+0.78%</span></div></div><p class='src'>来源：新浪行业分类</p>
+<h2>一、上市公司标的概况</h2>
+<div class='narr'><b>沪深A股</b>：沪深A股共覆盖 5,225 只标的，上涨 1,907 只、下跌 3,140 只、平盘 178 只，上涨占比 36.5%；平均涨跌幅 -0.48%，中位数 -0.51%；合计成交额 11,344.6 亿元。涨停 60 只、跌停 65 只。行业板块领涨为「飞机制造」+1.56%。市场广度偏弱，多数标的承压。市值分层中「大市值」均涨幅最高（-0.16%），「小市值」最弱（-0.92%）。</div>
+<h2>二、当日分红统计与历年分红日期对应关系</h2>
+<p class="src">当日（2026-12-28）沪深A股共 5 只标的除权除息；其中 5 只可关联到历史分红记录。历年对应关系中，「年报分红」分红样本最多（23910 次），除权除息主要集中在 6月(10571), 5月(6094), 7月(5318)，预案公告到除息的中位间隔约 56 天。｜口径：除权除息日；来源：百度股市通分红日历 + 东方财富分红送配</p>
+<div class="scroll"><table><thead><tr><th>市场</th><th>代码</th><th>名称</th><th>分红</th><th>报告期/除权日</th><th>公告→除息中位天数</th><th>历年分红日期对应关系</th></tr></thead><tbody><tr><td>A</td><td class="mono">000596</td>
+      <td>古井贡酒</td><td>10.00元</td><td>2026-12-28</td>
+      <td>56.5</td>
+      <td class="small">2026:2026-02-10 / 2026-07-17 / 2026-12-28；2025:2025-01-24 / 2025-06-26；2024:2024-06-20；2023:2023-07-13；2022:2022-06-13</td></tr><tr><td>A</td><td class="mono">002507</td>
+      <td>涪陵榨菜</td><td>2.00元</td><td>2026-12-28</td>
+      <td>80</td>
+      <td class="small">2026:2026-01-16 / 2026-05-28 / 2026-12-28；2025:2025-06-04；2024:2024-06-18；2023:2023-06-16；2022:2022-05-18</td></tr><tr><td>A</td><td class="mono">600278</td>
+      <td>XD东方创</td><td>0.24元</td><td>2026-12-28</td>
+      <td>84.5</td>
+      <td class="small">2026:2026-08-13 / 2026-12-28；2025:2025-07-14 / 2025-12-10；2024:2024-08-14 / 2024-12-27；2023:2023-07-28；2022:2022-08-09</td></tr><tr><td>A</td><td class="mono">000610</td>
+      <td>*ST西旅</td><td>-</td><td>2026-12-28</td>
+      <td>72</td>
+      <td class="small">2026:2026-12-28；2021:2021-05-31</td></tr><tr><td>A</td><td class="mono">688117</td>
+      <td>XD圣诺生</td><td>0.23元</td><td>2026-12-28</td>
+      <td>49</td>
+      <td class="small">2026:2026-06-05 / 2026-12-28；2025:2025-06-13 / 2025-11-17；2024:2024-06-14；2023:2023-06-19；2022:2022-06-01</td></tr></tbody></table></div>
+<h2>三、去年分红、今年未分红：预测与正确率核验</h2>
+<p class="src">实时预测累计冻结 384 条（本次新增 0 条），待核验 384 条，已到核验窗口 0 条：暂无到期样本，正确率将在预测日到达后逐日核验；同规则历史回测（2024、2025 年，无未来函数）共 7543 个样本，命中率 36.8%、正常率 21.9%、命中样本平均绝对偏差 3.1 天。预测首次生成即锁定，不随后续行情回改，保证正确率可审计。｜判定窗口 ±7 天，正常 ±3 天；预测首次冻结不回改</p>
+<h3>同规则历史回测（无未来函数）</h3><div class="scroll"><table>
+          <thead><tr><th>预测年度</th><th>候选数</th><th>命中(±7天)</th><th>命中率</th><th>正常(±3天)</th><th>正常率</th><th>平均绝对偏差</th></tr></thead>
+          <tbody><tr><td>2024</td><td>3578</td><td>1345</td>
+          <td>37.6%</td>
+          <td>785</td><td>21.9%</td>
+          <td>3.1 天</td></tr><tr><td>2025</td><td>3965</td><td>1428</td>
+          <td>36.0%</td>
+          <td>867</td><td>21.9%</td>
+          <td>3.0 天</td></tr></tbody></table></div>
+<div class="scroll"><table><thead><tr><th>市场</th><th>代码</th><th>名称</th><th>预测除息日</th><th>实际除息日</th><th>偏差(天)</th><th>判定</th></tr></thead><tbody></tbody></table></div>
+<h2>四、当日涨幅前 100 名及上涨原因</h2>
+<details><summary>沪深A股涨幅前 100（前 100 名，点击展开）</summary>
+          <div class="scroll"><table><thead><tr><th>#</th><th>代码</th><th>名称</th><th>涨跌幅</th>
+          <th>归因分类</th><th>置信度</th><th>证据摘要</th></tr></thead><tbody><tr><td>1</td><td class="mono">300044</td>
+          <td>*ST赛为</td><td class="up">+21.05%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">龙虎榜净买额-0.00亿（西藏自治区资金买入，成功率8.00%）；量价：量比1.17、换手率29.7%、主力净流入+0.02亿</td></tr><tr><td>2</td><td class="mono">301053</td>
+          <td>远信工业</td><td class="up">+20.01%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.03亿；龙虎榜净买额+0.24亿（上海资金买入，成功率44.75%）；当日新闻《年内首度涨停！301053，急拉封板》（证券时报）</td></tr><tr><td>3</td><td class="mono">688635</td>
+          <td>长进光子</td><td class="up">+20.00%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.61亿；龙虎榜净买额+0.51亿（普通席位买入，成功率39.38%）；当日新闻《长进光子688635龙虎榜数据(12-28》（东方财富Choice数据）</td></tr><tr><td>4</td><td class="mono">301560</td>
+          <td>众捷股份</td><td class="up">+19.98%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">龙虎榜净买额+0.41亿（2家机构买入，成功率36.47%）；当日新闻《众捷股份301560龙虎榜数据12-28)》（东方财富Choice数据）；量价：量比2.24、换手率19.5%、主力净流入+0.49亿</td></tr><tr><td>5</td><td class="mono">301190</td>
+          <td>善水科技</td><td class="up">+19.98%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.85亿；龙虎榜净买额+1.12亿（2家机构买入，成功率38.16%）；当日新闻《善水科技301190龙虎榜数据12-28)》（东方财富Choice数据）</td></tr><tr><td>6</td><td class="mono">688066</td>
+          <td>*ST航图</td><td class="up">+19.64%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">龙虎榜净买额-0.00亿（买一主买，成功率23.63%）；当日新闻《*ST航图688066龙虎榜数据(12-28》（东方财富Choice数据）；量价：量比0.84、换手率8.6%、主力净流入+0.00亿</td></tr><tr><td>7</td><td class="mono">688257</td>
+          <td>新锐股份</td><td class="up">+15.58%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">龙虎榜净买额+1.40亿（1家机构买入，成功率38.96%）；当日新闻《新锐股份688257龙虎榜数据(12-28》（东方财富Choice数据）；量价：量比4.23、换手率14.7%、主力净流入+1.60亿</td></tr><tr><td>8</td><td class="mono">300068</td>
+          <td>ST南都</td><td class="up">+14.84%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">当日新闻《磷酸铁锂电池指数成分普涨，龙蟠科技两连板，石大胜华涨停》（时代周报）；量价：量比1.32、换手率10.9%、主力净流入+0.04亿</td></tr><tr><td>9</td><td class="mono">688152</td>
+          <td>麒麟信安</td><td class="up">+13.64%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">当日新闻《【盘中播报】14只股长线走稳 站上年线》（证券时报网）；量价：量比2.25、换手率13.6%、主力净流入+0.53亿</td></tr><tr><td>10</td><td class="mono">300504</td>
+          <td>天邑股份</td><td class="up">+11.79%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">当日新闻《今日277只个股突破五日均线》（证券时报网）；量价：量比2.30、换手率12.7%、主力净流入+0.15亿</td></tr><tr><td>11</td><td class="mono">300960</td>
+          <td>通业科技</td><td class="up">+11.56%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；所属行业：轨交设备；量价：量比1.47、换手率6.0%、主力净流入+0.07亿</td></tr><tr><td>12</td><td class="mono">688244</td>
+          <td>永信至诚</td><td class="up">+11.12%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">当日新闻《今日277只个股突破五日均线》（证券时报网）；量价：量比1.87、换手率11.7%、主力净流入+0.06亿</td></tr><tr><td>13</td><td class="mono">688621</td>
+          <td>阳光诺和</td><td class="up">+10.99%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">当日新闻《阳光诺和：18份民事裁定书驳回恒生制药再审申请，不影响已生效民事调解书效力》（深圳商报·读创）；量价：量比2.18、换手率4.0%、主力净流入+0.02亿</td></tr><tr><td>14</td><td class="mono">600491</td>
+          <td>ST龙元</td><td class="up">+10.47%</td>
+          <td>公司事件催化</td><td>高</td>
+          <td class="small">当日公告《ST龙元:龙元建设关于部分董事、高级管理人员及核心骨干增持公司股份计划的公告》(回购增持，来源：东财公告)；龙虎榜净买额+0.01亿（普通席位买入，成功率59.03%）；当日新闻《ST龙元600491龙虎榜数据12-28)》（东方财富Choice数据）</td></tr><tr><td>15</td><td class="mono">300535</td>
+          <td>达威股份</td><td class="up">+10.22%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">当日新闻《今日盘中突破五日均线个股一览》（证券时报网）；量价：量比6.95、换手率12.5%、主力净流入+0.15亿</td></tr><tr><td>16</td><td class="mono">300333</td>
+          <td>兆日科技</td><td class="up">+10.15%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.40、换手率19.6%、主力净流入+0.48亿</td></tr><tr><td>17</td><td class="mono">000488</td>
+          <td>ST晨鸣</td><td class="up">+10.14%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比1.47、换手率1.1%、主力净流入+0.05亿</td></tr><tr><td>18</td><td class="mono">600241</td>
+          <td>时代万恒</td><td class="up">+10.06%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.39亿；龙虎榜净买额+0.09亿（普通席位买入，成功率39.17%）；所属行业：电池</td></tr><tr><td>19</td><td class="mono">603969</td>
+          <td>银龙股份</td><td class="up">+10.06%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.33亿；龙虎榜净买额+0.25亿（1家机构买入，成功率40.31%）；所属行业：通用设备</td></tr><tr><td>20</td><td class="mono">600120</td>
+          <td>浙江东方</td><td class="up">+10.06%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：2/2、连板2板、封板资金2.12亿；强势股池入选理由：60日新高且近期多次涨停；龙虎榜净买额+1.55亿（普通席位买入，成功率45.25%）</td></tr><tr><td>21</td><td class="mono">002235</td>
+          <td>安妮股份</td><td class="up">+10.06%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：2/2、连板2板、封板资金0.34亿；强势股池入选理由：近期多次涨停；龙虎榜净买额+0.98亿（1家机构买入，成功率37.86%）</td></tr><tr><td>22</td><td class="mono">605006</td>
+          <td>山东玻纤</td><td class="up">+10.05%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.71亿；龙虎榜净买额+0.41亿（买一主买，成功率36.44%）；所属行业：玻璃玻纤</td></tr><tr><td>23</td><td class="mono">000555</td>
+          <td>神州信息</td><td class="up">+10.04%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.72亿；龙虎榜净买额+2.49亿（1家机构买入，成功率44.90%）；所属行业：IT服务Ⅱ</td></tr><tr><td>24</td><td class="mono">603826</td>
+          <td>坤彩科技</td><td class="up">+10.04%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.25亿；所属行业：非金属材；量价：量比3.33、换手率2.0%、主力净流入+0.36亿</td></tr><tr><td>25</td><td class="mono">002212</td>
+          <td>天融信</td><td class="up">+10.04%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：9/5、连板3板、封板资金2.36亿；强势股池入选理由：60日新高且近期多次涨停；龙虎榜净买额+2.05亿（1家机构买入，成功率47.35%）</td></tr><tr><td>26</td><td class="mono">002045</td>
+          <td>国光电器</td><td class="up">+10.03%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：12/6、连板1板、封板资金0.98亿；强势股池入选理由：近期多次涨停；龙虎榜净买额+1.22亿（普通席位买入，成功率37.89%）</td></tr><tr><td>27</td><td class="mono">002633</td>
+          <td>申科股份</td><td class="up">+10.03%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.10亿；所属行业：通用设备；量价：量比3.10、换手率2.6%、主力净流入+0.13亿</td></tr><tr><td>28</td><td class="mono">002579</td>
+          <td>中京电子</td><td class="up">+10.02%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.92亿；所属行业：元件；量价：量比0.93、换手率10.2%、主力净流入+2.61亿</td></tr><tr><td>29</td><td class="mono">002487</td>
+          <td>大金重工</td><td class="up">+10.02%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.72亿；龙虎榜净买额+0.98亿（3家机构买入，成功率37.16%）；所属行业：风电设备</td></tr><tr><td>30</td><td class="mono">600135</td>
+          <td>乐凯胶片</td><td class="up">+10.02%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.73亿；龙虎榜净买额+0.40亿（买一主买，成功率44.59%）；所属行业：塑料</td></tr><tr><td>31</td><td class="mono">000695</td>
+          <td>滨海能源</td><td class="up">+10.02%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.07亿；所属行业：电池；量价：量比1.20、换手率3.8%、主力净流入+0.31亿</td></tr><tr><td>32</td><td class="mono">002785</td>
+          <td>万里石</td><td class="up">+10.01%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.29亿；所属行业：装修建材；量价：量比2.14、换手率3.4%、主力净流入+0.41亿</td></tr><tr><td>33</td><td class="mono">603595</td>
+          <td>东尼电子</td><td class="up">+10.01%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.65亿；所属行业：消费电子；量价：量比0.83、换手率2.1%、主力净流入+0.45亿</td></tr><tr><td>34</td><td class="mono">600105</td>
+          <td>永鼎股份</td><td class="up">+10.01%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金1.16亿；所属行业：通信设备；量价：量比1.99、换手率8.6%、主力净流入+7.64亿</td></tr><tr><td>35</td><td class="mono">002491</td>
+          <td>通鼎互联</td><td class="up">+10.01%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金1.42亿；所属行业：通信设备；量价：量比0.86、换手率6.2%、主力净流入+4.02亿</td></tr><tr><td>36</td><td class="mono">000837</td>
+          <td>秦川机床</td><td class="up">+10.01%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：3/2、连板1板、封板资金0.81亿；强势股池入选理由：60日新高且近期多次涨停；龙虎榜净买额+0.93亿（1家机构买入，成功率35.16%）</td></tr><tr><td>37</td><td class="mono">603976</td>
+          <td>正川股份</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：3/2、连板1板、封板资金0.08亿；强势股池入选理由：近期多次涨停；龙虎榜净买额+0.14亿（普通席位买入，成功率40.49%）</td></tr><tr><td>38</td><td class="mono">603026</td>
+          <td>石大胜华</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.44亿；所属行业：电池；量价：量比3.35、换手率4.8%、主力净流入+1.64亿</td></tr><tr><td>39</td><td class="mono">001332</td>
+          <td>锡装股份</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.35亿；所属行业：专用设备；量价：量比1.36、换手率3.7%、主力净流入+0.23亿</td></tr><tr><td>40</td><td class="mono">605566</td>
+          <td>福莱蒽特</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.37亿；所属行业：化学制品；量价：量比1.28、换手率1.7%、主力净流入+0.18亿</td></tr><tr><td>41</td><td class="mono">603256</td>
+          <td>宏和科技</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.45亿；所属行业：电子化学；量价：量比1.22、换手率1.3%、主力净流入+2.14亿</td></tr><tr><td>42</td><td class="mono">603115</td>
+          <td>海星股份</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.19亿；所属行业：电子化学；量价：量比1.59、换手率2.2%、主力净流入+0.43亿</td></tr><tr><td>43</td><td class="mono">600234</td>
+          <td>科新发展</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.57亿；所属行业：装修装饰；量价：量比0.82、换手率2.4%、主力净流入+0.17亿</td></tr><tr><td>44</td><td class="mono">000610</td>
+          <td>*ST西旅</td><td class="up">+10.00%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比0.04、换手率0.1%、主力净流入+0.01亿</td></tr><tr><td>45</td><td class="mono">603261</td>
+          <td>立航科技</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.16亿；龙虎榜净买额-0.04亿（普通席位买入，成功率39.91%）；所属行业：航空装备</td></tr><tr><td>46</td><td class="mono">002255</td>
+          <td>海陆重工</td><td class="up">+10.00%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.43亿；所属行业：其他电源；量价：量比0.87、换手率6.0%、主力净流入+0.89亿</td></tr><tr><td>47</td><td class="mono">002620</td>
+          <td>*ST瑞和</td><td class="up">+10.00%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比1.69、换手率3.9%、主力净流入+0.00亿</td></tr><tr><td>48</td><td class="mono">605011</td>
+          <td>杭州热电</td><td class="up">+9.99%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.52亿；所属行业：电力；量价：量比0.70、换手率3.4%、主力净流入+0.65亿</td></tr><tr><td>49</td><td class="mono">003036</td>
+          <td>泰坦股份</td><td class="up">+9.99%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.72亿；所属行业：专用设备；量价：量比1.04、换手率1.7%、主力净流入+0.26亿</td></tr><tr><td>50</td><td class="mono">002520</td>
+          <td>日发精机</td><td class="up">+9.99%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.81亿；所属行业：通用设备；量价：量比0.59、换手率7.1%、主力净流入+1.73亿</td></tr><tr><td>51</td><td class="mono">002474</td>
+          <td>榕基软件</td><td class="up">+9.98%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：2/2、连板2板、封板资金0.37亿；强势股池入选理由：近期多次涨停；龙虎榜净买额+0.68亿（2家机构买入，成功率23.52%）</td></tr><tr><td>52</td><td class="mono">600371</td>
+          <td>万向德农</td><td class="up">+9.98%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.65亿；所属行业：种植业；量价：量比1.13、换手率9.4%、主力净流入+1.18亿</td></tr><tr><td>53</td><td class="mono">603169</td>
+          <td>兰石重装</td><td class="up">+9.98%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金1.27亿；所属行业：专用设备；量价：量比0.58、换手率4.7%、主力净流入+1.41亿</td></tr><tr><td>54</td><td class="mono">002522</td>
+          <td>浙江众成</td><td class="up">+9.98%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.49亿；所属行业：塑料；量价：量比1.84、换手率4.6%、主力净流入+0.66亿</td></tr><tr><td>55</td><td class="mono">002645</td>
+          <td>华宏科技</td><td class="up">+9.97%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：2/2、连板2板、封板资金1.08亿；强势股池入选理由：近期多次涨停；龙虎榜净买额+1.70亿（1家机构买入，成功率43.27%）</td></tr><tr><td>56</td><td class="mono">003016</td>
+          <td>欣贺股份</td><td class="up">+9.97%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.26亿；所属行业：服装家纺；量价：量比2.32、换手率3.3%、主力净流入+0.19亿</td></tr><tr><td>57</td><td class="mono">600665</td>
+          <td>天地源</td><td class="up">+9.96%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.07亿；所属行业：房地产开；量价：量比0.89、换手率1.1%、主力净流入+0.08亿</td></tr><tr><td>58</td><td class="mono">000908</td>
+          <td>石药景峰</td><td class="up">+9.96%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.28亿；所属行业：化学制药；量价：量比1.52、换手率6.1%、主力净流入+0.79亿</td></tr><tr><td>59</td><td class="mono">000010</td>
+          <td>*ST美丽</td><td class="up">+9.92%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比0.87、换手率5.0%、主力净流入+0.07亿</td></tr><tr><td>60</td><td class="mono">002193</td>
+          <td>ST如意</td><td class="up">+9.89%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比3.98、换手率10.1%、主力净流入+0.00亿</td></tr><tr><td>61</td><td class="mono">600868</td>
+          <td>梅雁吉祥</td><td class="up">+9.89%</td>
+          <td>涨停/连板资金驱动</td><td>高</td>
+          <td class="small">涨停池：2/2、连板2板、封板资金0.64亿；强势股池入选理由：60日新高且近期多次涨停；龙虎榜净买额+1.20亿（普通席位买入，成功率42.38%）</td></tr><tr><td>62</td><td class="mono">000890</td>
+          <td>法尔胜</td><td class="up">+9.88%</td>
+          <td>涨停/连板资金驱动</td><td>中</td>
+          <td class="small">涨停池：1/1、连板1板、封板资金0.50亿；所属行业：环保设备；量价：量比0.48、换手率5.7%、主力净流入+0.35亿</td></tr><tr><td>63</td><td class="mono">688815</td>
+          <td>C羲禾</td><td class="up">+9.68%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：换手率47.3%、主力净流入-0.23亿</td></tr><tr><td>64</td><td class="mono">002431</td>
+          <td>ST棕榈</td><td class="up">+9.62%</td>
+          <td>公司事件催化</td><td>中</td>
+          <td class="small">当日公告《ST棕榈:要约收购报告书摘要》(并购重组，来源：东财公告)；量价：量比0.18、换手率0.4%、主力净流入+0.04亿</td></tr><tr><td>65</td><td class="mono">300649</td>
+          <td>杭州园林</td><td class="up">+9.23%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.22、换手率3.9%、主力净流入+0.03亿</td></tr><tr><td>66</td><td class="mono">300878</td>
+          <td>维康药业</td><td class="up">+9.22%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.62、换手率2.0%、主力净流入+0.03亿</td></tr><tr><td>67</td><td class="mono">301148</td>
+          <td>嘉戎技术</td><td class="up">+9.04%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；所属行业：环境治理；量价：量比1.34、换手率7.9%、主力净流入+0.22亿</td></tr><tr><td>68</td><td class="mono">300789</td>
+          <td>唐源电气</td><td class="up">+9.01%</td>
+          <td>公司事件催化</td><td>中</td>
+          <td class="small">当日公告《唐源电气:关于签订募集资金三方监管协议的公告》(订单/中标，来源：东财公告)；量价：量比1.94、换手率3.7%、主力净流入+0.05亿</td></tr><tr><td>69</td><td class="mono">000056</td>
+          <td>*ST皇庭</td><td class="up">+8.82%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比0.88、换手率3.0%、主力净流入-0.00亿</td></tr><tr><td>70</td><td class="mono">003006</td>
+          <td>百亚股份</td><td class="up">+8.69%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比1.32、换手率11.7%、主力净流入+2.38亿</td></tr><tr><td>71</td><td class="mono">301325</td>
+          <td>曼恩斯特</td><td class="up">+8.55%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比1.97、换手率4.8%、主力净流入+0.05亿</td></tr><tr><td>72</td><td class="mono">301677</td>
+          <td>欣兴工具</td><td class="up">+8.37%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比1.50、换手率22.8%、主力净流入-0.10亿</td></tr><tr><td>73</td><td class="mono">300488</td>
+          <td>恒锋工具</td><td class="up">+8.34%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；龙虎榜净买额+0.33亿（4家机构买入，成功率12.41%）；所属行业：通用设备</td></tr><tr><td>74</td><td class="mono">603813</td>
+          <td>原尚股份</td><td class="up">+8.31%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.40、换手率2.4%、主力净流入+0.08亿</td></tr><tr><td>75</td><td class="mono">300946</td>
+          <td>恒而达</td><td class="up">+8.27%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；所属行业：通用设备；量价：量比1.38、换手率17.4%、主力净流入-0.39亿</td></tr><tr><td>76</td><td class="mono">002168</td>
+          <td>ST惠程</td><td class="up">+8.22%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.04、换手率1.1%、主力净流入+0.00亿</td></tr><tr><td>77</td><td class="mono">301661</td>
+          <td>猎奇智能</td><td class="up">+8.07%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比0.85、换手率27.1%、主力净流入+0.42亿</td></tr><tr><td>78</td><td class="mono">300720</td>
+          <td>海川智能</td><td class="up">+7.89%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.44、换手率5.7%、主力净流入+0.09亿</td></tr><tr><td>79</td><td class="mono">688308</td>
+          <td>欧科亿</td><td class="up">+7.85%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.65、换手率13.8%、主力净流入+0.39亿</td></tr><tr><td>80</td><td class="mono">300340</td>
+          <td>科恒股份</td><td class="up">+7.67%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">龙虎榜净买额-0.10亿（3家机构买入，成功率24.83%）；量价：量比4.93、换手率21.2%、主力净流入+0.29亿</td></tr><tr><td>81</td><td class="mono">688238</td>
+          <td>和元生物</td><td class="up">+7.60%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比1.96、换手率5.3%、主力净流入+0.10亿</td></tr><tr><td>82</td><td class="mono">601869</td>
+          <td>长飞光纤</td><td class="up">+7.59%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比1.54、换手率2.7%、主力净流入+2.56亿</td></tr><tr><td>83</td><td class="mono">688171</td>
+          <td>纬德信息</td><td class="up">+7.59%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；所属行业：软件开发；量价：量比2.11、换手率7.5%、主力净流入+0.00亿</td></tr><tr><td>84</td><td class="mono">688022</td>
+          <td>ST瀚川</td><td class="up">+7.55%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比1.17、换手率1.1%、主力净流入+0.01亿</td></tr><tr><td>85</td><td class="mono">300092</td>
+          <td>科新机电</td><td class="up">+7.52%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；所属行业：专用设备；量价：量比2.49、换手率6.7%、主力净流入+0.11亿</td></tr><tr><td>86</td><td class="mono">002734</td>
+          <td>利民股份</td><td class="up">+7.37%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比3.14、换手率6.8%、主力净流入+0.17亿</td></tr><tr><td>87</td><td class="mono">300808</td>
+          <td>久量股份</td><td class="up">+7.28%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比3.13、换手率5.0%、主力净流入+0.03亿</td></tr><tr><td>88</td><td class="mono">603062</td>
+          <td>麦加芯彩</td><td class="up">+7.28%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.75、换手率6.8%、主力净流入+0.02亿</td></tr><tr><td>89</td><td class="mono">300963</td>
+          <td>中洲特材</td><td class="up">+7.28%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比1.13、换手率8.2%、主力净流入+0.09亿</td></tr><tr><td>90</td><td class="mono">301565</td>
+          <td>中仑新材</td><td class="up">+7.22%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比5.91、换手率10.3%、主力净流入+0.10亿</td></tr><tr><td>91</td><td class="mono">002798</td>
+          <td>帝欧水华</td><td class="up">+7.19%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.24、换手率2.0%、主力净流入+0.19亿</td></tr><tr><td>92</td><td class="mono">000888</td>
+          <td>峨眉山Ａ</td><td class="up">+7.16%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">强势股池入选理由：60日新高；所属行业：旅游及景；量价：量比1.00、换手率23.5%、主力净流入-1.59亿</td></tr><tr><td>93</td><td class="mono">603377</td>
+          <td>ST东时</td><td class="up">+6.98%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比4.20、换手率1.7%、主力净流入+0.06亿</td></tr><tr><td>94</td><td class="mono">603690</td>
+          <td>至纯科技</td><td class="up">+6.96%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比1.12、换手率14.1%、主力净流入+2.49亿</td></tr><tr><td>95</td><td class="mono">603906</td>
+          <td>龙蟠科技</td><td class="up">+6.91%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">龙虎榜净买额+0.58亿（买一主买，成功率39.19%）；量价：量比3.69、换手率22.4%、主力净流入+1.18亿</td></tr><tr><td>96</td><td class="mono">600337</td>
+          <td>ST美克</td><td class="up">+6.89%</td>
+          <td>未识别明确催化（量价/市场情绪）</td><td>低</td>
+          <td class="small">量价：量比1.48、换手率1.4%、主力净流入+0.05亿</td></tr><tr><td>97</td><td class="mono">301349</td>
+          <td>信德新材</td><td class="up">+6.84%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比2.92、换手率5.9%、主力净流入-0.04亿</td></tr><tr><td>98</td><td class="mono">301513</td>
+          <td>尚水智能</td><td class="up">+6.84%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">龙虎榜净买额+0.54亿（4家机构买入，成功率36.34%）；量价：量比1.23、换手率38.1%、主力净流入+0.08亿</td></tr><tr><td>99</td><td class="mono">600391</td>
+          <td>航发科技</td><td class="up">+6.76%</td>
+          <td>板块联动/量价异动</td><td>中</td>
+          <td class="small">量价：量比1.53、换手率6.4%、主力净流入+0.36亿</td></tr><tr><td>100</td><td class="mono">603956</td>
+          <td>威派格</td><td class="up">+6.71%</td>
+          <td>强势形态/席位资金驱动</td><td>中</td>
+          <td class="small">龙虎榜净买额+0.27亿（上海资金买入，成功率40.53%）；量价：量比1.50、换手率8.0%、主力净流入-0.10亿</td></tr></tbody></table></div></details>
+<h2>五、招投标结果与中央新闻对应政策/法规影响</h2>
+<p class="src">当日招投标结果类公告 6 条（中标结果 5、预中标 1、重大合同/订单 0）；中央新闻共采集 31 条（央视《新闻联播》10 条），按原文关键词识别政策/法规议题 10 项，并逐项对应到行业板块与涨幅前100个股表现。重点包括：招标投标法修订、人工智能立法、价格法修正、关税调整与进口暂定税率。政策影响为基于公开原文的规则化映射，不含未披露信息，不构成投资建议。</p>
+<h3>5.1 当日招投标结果（上市公司公告）</h3>
+<div class="scroll"><table><thead><tr><th>代码</th><th>名称</th><th>类型</th><th>金额</th><th>所属行业</th>
+<th>当日涨跌</th><th>公告标题</th><th>原文</th></tr></thead><tbody><tr><td class="mono">002452</td><td>长高电气</td>
+        <td>中标结果</td><td>标题未披露金额，以公告正文为准</td><td>-</td>
+        <td class="down">-1.24%</td>
+        <td class="small">长高电气:关于全资子公司在国家电网中标的公告</td>
+        <td><a href='https://data.eastmoney.com/notices/detail/002452/AN202612271833195617.html' target='_blank'>原文</a></td></tr><tr><td class="mono">002545</td><td>东方铁塔</td>
+        <td>中标结果</td><td>标题未披露金额，以公告正文为准</td><td>-</td>
+        <td class="down">-4.76%</td>
+        <td class="small">东方铁塔:关于项目中标的公告</td>
+        <td><a href='https://data.eastmoney.com/notices/detail/002545/AN202612281833213109.html' target='_blank'>原文</a></td></tr><tr><td class="mono">300514</td><td>友讯达</td>
+        <td>中标结果</td><td>标题未披露金额，以公告正文为准</td><td>-</td>
+        <td class="down">-1.16%</td>
+        <td class="small">友讯达:关于重大经营活动中标的公告</td>
+        <td><a href='https://data.eastmoney.com/notices/detail/300514/AN202612281833222165.html' target='_blank'>原文</a></td></tr><tr><td class="mono">301235</td><td>华康洁净</td>
+        <td>中标结果</td><td>标题未披露金额，以公告正文为准</td><td>-</td>
+        <td class="down">-0.27%</td>
+        <td class="small">华康洁净:关于项目中标的提示性公告</td>
+        <td><a href='https://data.eastmoney.com/notices/detail/301235/AN202612281833220618.html' target='_blank'>原文</a></td></tr><tr><td class="mono">600312</td><td>平高电气</td>
+        <td>中标结果</td><td>标题未披露金额，以公告正文为准</td><td>-</td>
+        <td class="flat">+0.00%</td>
+        <td class="small">平高电气:河南平高电气股份有限公司中标公告</td>
+        <td><a href='https://data.eastmoney.com/notices/detail/600312/AN202612271833195151.html' target='_blank'>原文</a></td></tr><tr><td class="mono">300880</td><td>迦南智能</td>
+        <td>预中标</td><td>标题未披露金额，以公告正文为准</td><td>-</td>
+        <td class="up">+2.81%</td>
+        <td class="small">迦南智能:关于重大经营合同预中标的提示性公告</td>
+        <td><a href='https://data.eastmoney.com/notices/detail/300880/AN202612281833213111.html' target='_blank'>原文</a></td></tr></tbody></table></div>
+<h3>5.2 中央新闻对应政策/法规与行业影响</h3>
+<div class="scroll"><table><thead><tr><th>政策议题</th><th>对应法规/文件</th><th>机构</th><th>影响方向</th>
+<th>关联行业</th><th>影响逻辑</th><th>板块当日表现</th><th>涨幅前100响应</th><th>来源</th><th>原文摘录</th>
+</tr></thead><tbody><tr><td>招标投标法修订</td><td>《招标投标法（修订草案）》</td><td>全国人大常委会</td>
+        <td>结构性影响</td><td>工程、建筑、电力、设备、软件</td><td class="small">规范招投标与评标规则，影响工程/设备/信息化类企业的中标规则与竞争格局</td>
+        <td class="small">电力行业 +0.80%；交通运输 +0.68%；发电设备 +0.46%</td><td class="small">涨幅前100中 21 只相关：远信工业(+20.01%)、长进光子(+20.00%)、通业科技(+11.56%)</td>
+        <td>央视《新闻联播》</td><td class="small">…修订草案审议结果的报告，沈春耀作的关于中国人民银行法修订草案审议结果的报告，宪法法律委副主任委员黄明作的关于国家消防救援人员法草案审议结果的报告、关于招标投标法修订草案修改情况的汇报，宪法法律委副主任委员丛斌作的关于托育服务法草案修改情况的汇报。受委员长会议委托，全国人大常委会代表工委主任郭振华作了关于十四届…</td></tr><tr><td>人工智能立法</td><td>《人工智能法（草案）》</td><td>国务院/全国人大常委会</td>
+        <td>结构性影响</td><td>软件、通信、计算机、电子、半导体</td><td class="small">确立AI研发与应用合规框架，利好合规与算力/模型落地能力强的头部科技企业，同时抬高中小厂商合规成本</td>
+        <td class="small">电子信息 -0.52%；电子器件 -0.14%</td><td class="small">涨幅前100中 11 只相关：长进光子(+20.00%)、神州信息(+10.04%)、天融信(+10.04%)</td>
+        <td>央视《新闻联播》</td><td class="small">…的办法草案的说明。全国人大社会委提出了关于提请审议产业工人队伍建设法草案的议案，社会委主任委员杨振武作了说明。国务院提出了关于提请审议价格法修正草案、人工智能法草案的两个议案。受国务院委托，司法部部长贺荣分别作了说明。国务院提出了关于提请审议教师法修订草案的议案。受国务院委托，教育部部长怀进鹏作了说明。国务院…</td></tr><tr><td>价格法修正</td><td>《价格法（修正草案）》</td><td>国务院/全国人大常委会</td>
+        <td>中性/待观察</td><td>零售、食品、医药、能源、公用</td><td class="small">完善价格调控与反不正当竞争规则，影响低价竞争行业的定价与盈利预期</td>
+        <td class="small">商业百货 -1.20%；食品行业 -1.08%</td><td class="small">涨幅前100中未见明确对应个股</td>
+        <td>央视《新闻联播》</td><td class="small">…五届全国人大代表的办法草案的说明。全国人大社会委提出了关于提请审议产业工人队伍建设法草案的议案，社会委主任委员杨振武作了说明。国务院提出了关于提请审议价格法修正草案、人工智能法草案的两个议案。受国务院委托，司法部部长贺荣分别作了说明。国务院提出了关于提请审议教师法修订草案的议案。受国务院委托，教育部部长怀…</td></tr><tr><td>关税调整与进口暂定税率</td><td>《关税调整方案》</td><td>国务院关税税则委员会</td>
+        <td>结构性影响</td><td>机械、电子、汽车、医药、化工</td><td class="small">对部分商品实施低于最惠国税率的进口暂定税率，降低进口设备/原材料成本，对国内同类产品形成价格竞争</td>
+        <td class="small">汽车制造 -1.33%；纺织机械 +0.96%；电子信息 -0.52%</td><td class="small">涨幅前100中 4 只相关：国光电器(+10.03%)、东尼电子(+10.01%)、宏和科技(+10.00%)</td>
+        <td>央视《新闻联播》</td><td class="small">…8935.5亿元，原创技术策源地建设第一阶段收获384项标志性成果，6大未来产业24个领域完成前瞻布局。明年起我国将对936项商品实施低于最惠国税率的进口暂定税率国务院关税税则委员会今天（12月28日）发布《2027年关税调整方案》，从明年1月1日起，我国将对936项商品实施低于最惠国税率的进口暂定税率，数量与…</td></tr><tr><td>铁路运行图调整与新线开通</td><td>—（铁路运行图调整）</td><td>国铁集团/交通运输部</td>
+        <td>偏利好</td><td>铁路、交通、基建、机械、运输</td><td class="small">提升客货运输能力并开通新线，利好铁路装备、基建施工与沿线物流/出行</td>
+        <td class="small">纺织机械 +0.96%；交通运输 +0.68%；建筑建材 +0.23%</td><td class="small">涨幅前100中未见明确对应个股</td>
+        <td>央视《新闻联播》</td><td class="small">全国铁路今起实行新的列车运行图。从今天（12月28日）零时起，全国铁路实行2027年一季度列车运行图。我国铁路网整体效能得到有效提升，客货运输能力不断优化。调图后，全国铁路安排图定…</td></tr><tr><td>金融与央行立法</td><td>《金融法（草案）》/《银行业监督管理法（修订草案）》/《中国人民银行法（修订草案）》</td><td>全国人大常委会/央行/证监会</td>
+        <td>中性/待观察</td><td>银行、证券、保险、非银、金融</td><td class="small">完善金融监管与货币政策框架，影响金融机构业务合规边界与市场流动性预期</td>
+        <td class="small">房地产 -1.10%；金融行业 -0.08%</td><td class="small">涨幅前100中 2 只相关：浙江东方(+10.06%)、天地源(+9.96%)</td>
+        <td>央视《新闻联播》</td><td class="small">…修改情况的汇报。宪法法律委建议经本次会议审议后，由常委会决定将这两项法律草案提请十四届全国人大五次会议审议。会议听取了宪法法律委主任委员信春鹰作的关于金融法草案审议结果的报告，宪法法律委副主任委员袁曙宏作的关于银行业监督管理法修订草案审议结果的报告，沈春耀作的关于中国人民银行法修订草案审议结果的报告，宪法法律…</td></tr><tr><td>国有资产与央企改革</td><td>《国有资产法（草案）》</td><td>全国人大常委会/国务院国资委</td>
+        <td>偏利好</td><td>央企、国有、能源、电力、建筑</td><td class="small">强化国有资产监管与央企创新能力考核，利好高股息与央企主题估值</td>
+        <td class="small">电力行业 +0.80%；建筑建材 +0.23%；煤炭行业 -0.04%</td><td class="small">涨幅前100中 5 只相关：长进光子(+20.00%)、永鼎股份(+10.01%)、通鼎互联(+10.01%)</td>
+        <td>央视《新闻联播》</td><td class="small">十四届全国人大常委会第二十六次会议在京举行 审议国有资产法草案、刑事诉讼法修正草案等 赵乐际主持。十四届全国人大常委会第二十六次会议28日上午在京举行第一次全体会议。赵乐际委员长主持。会议听取了全国人大宪法法…</td></tr><tr><td>公路法修正</td><td>《公路法（修正草案）》</td><td>国务院/交通运输部</td>
+        <td>中性/待观察</td><td>公路、基建、建筑、交通、建材</td><td class="small">影响公路建设、养护与收费管理规则</td>
+        <td class="small">交通运输 +0.68%；公路桥梁 +0.44%；建筑建材 +0.23%</td><td class="small">涨幅前100中 1 只相关：万里石(+10.01%)</td>
+        <td>央视《新闻联播》</td><td class="small">…国务院委托，司法部部长贺荣分别作了说明。国务院提出了关于提请审议教师法修订草案的议案。受国务院委托，教育部部长怀进鹏作了说明。国务院提出了关于提请审议公路法修正草案的议案。受国务院委托，交通运输部部长刘伟作了说明。会议审议了委员长会议关于提请审议全国人大常委会关于召开十四届全国人大五次会议的决定草案的议案…</td></tr><tr><td>教育/托育/产业工人立法</td><td>《产业工人队伍建设法（草案）》/《托育服务法（草案）》/《教师法（修订草案）》</td><td>全国人大/国务院</td>
+        <td>中性/待观察</td><td>教育、人力资源、托育、母婴、培训</td><td class="small">完善职业教育、托育与教师制度，影响教育及人力资源服务行业</td>
+        <td class="small">当日行业板块未匹配到对应板块</td><td class="small">涨幅前100中未见明确对应个股</td>
+        <td>央视《新闻联播》</td><td class="small">…果的报告，宪法法律委副主任委员黄明作的关于国家消防救援人员法草案审议结果的报告、关于招标投标法修订草案修改情况的汇报，宪法法律委副主任委员丛斌作的关于托育服务法草案修改情况的汇报。受委员长会议委托，全国人大常委会代表工委主任郭振华作了关于十四届全国人大五次会议关于十五届全国人大代表名额和选举问题的决定草案的说…</td></tr><tr><td>区域合作与产供链出海</td><td>《桂林宣言》《澜湄合作2.0概念文件》</td><td>国务院/外交部</td>
+        <td>偏利好</td><td>新能源汽车、数字、通信、人工智能、电力设备</td><td class="small">推进区域互联互通与数字经济、AI、新能源汽车产供链合作，利好相关出海产业链</td>
+        <td class="small">当日行业板块未匹配到对应板块</td><td class="small">涨幅前100中 3 只相关：长进光子(+20.00%)、永鼎股份(+10.01%)、通鼎互联(+10.01%)</td>
+        <td>央视《新闻联播》</td><td class="small">…澜沧江—湄公河合作第五次领导人会议。李强和泰国总理阿努廷共同主持会议，柬埔寨首相洪玛奈、老挝总理沙伦赛、缅甸总统敏昂莱、越南总理黎明兴出席。李强表示，澜湄合作启动10年来，在习近平主席同五国领导人战略引领下，取得了一系列丰硕成果，为区域各国现代化建设注入了“源头活水”。面向未来，各国应当坚持睦邻友好、发展优…</td></tr></tbody></table></div>
+<div class="disc"><b>数据来源</b>：GitHub 开源库 akfamily/akshare；腾讯行情 / 新浪行情 / 新浪指数；百度股市通分红日历；东方财富分红送配 / 公告 / 涨停池 / 强势股池 / 龙虎榜 / 新闻 / 财经政策；央视《新闻联播》 / 财联社电报（中央新闻与政策法规）。<br>
+<b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</div>
+</div></body></html>
