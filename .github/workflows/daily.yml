@@ -36,4 +36,4 @@ jobs:
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: daily stock knowledge base update"
-          file_pattern: "data/*.csv reports/**"
+          file_pattern: "data/*.csv data/*.json reports/**"

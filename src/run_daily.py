@@ -18,6 +18,7 @@ import pandas as pd
 import db
 import fetch
 import report
+import workbench
 from analysis import (analyze_bids_and_policy, analyze_dividends, analyze_market_overview,
                       attribute_top_movers, build_and_verify_predictions)
 from config import DATA_DIR, LOG_DIR, REPORT_DIR, today_str, now_str
@@ -177,11 +178,23 @@ def main():
         html_text = report.build_html(date_str, ov, div, pred, top, sources, extra)
         (REPORT_DIR / f"{date_str}.md").write_text(md, encoding="utf-8")
         (REPORT_DIR / f"{date_str}.html").write_text(html_text, encoding="utf-8")
+        wb_path = workbench.build_workbench(con, date_str, ov, div, pred, top, extra, sources)
         report.build_index()
         db.export_state_csvs(con)
         con.commit()
         marker.write_text(date_str, encoding="utf-8")
-        log.info("=== 完成：%s.md / %s.html ===", date_str, date_str)
+
+        # ---- 7. 10 万元模拟盘：每日核算 + 持久化保存（失败不阻断知识库主流程） ----
+        try:
+            import paper_trade
+            acc = paper_trade.settle(date_str, quotes)
+            if acc and acc.get("init_date") == date_str:
+                paper_trade.run_attribution(date_str)
+            log.info("模拟盘核算完成：%s", paper_trade.REPORT_HTML)
+        except Exception as pt_exc:  # noqa: BLE001
+            log.warning("模拟盘核算失败（不阻断主流程）: %s", pt_exc)
+
+        log.info("=== 完成：%s.md / %s.html / %s ===", date_str, date_str, wb_path.name)
         return 0
     except Exception as exc:  # noqa: BLE001
         log.exception("任务失败: %s", exc)

@@ -367,6 +367,7 @@ def build_index() -> None:
 <style>body{{font:14px/1.6 -apple-system,"PingFang SC",sans-serif;background:#f7f8fa;color:#1f2329;max-width:760px;margin:40px auto;padding:0 20px}}
 table{{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e5e6eb}}th,td{{padding:10px 14px;border-bottom:1px solid #e5e6eb;text-align:left}}
 a{{color:#1d5fd0;text-decoration:none}}a:hover{{text-decoration:underline}}</style></head>
-<body><h1>每日股票个人知识库 · 历史日报索引</h1><p>共 {len(reports)} 份日报</p>
+<body><h1>每日股票个人知识库 · 历史日报索引</h1>
+<p><a href="paper_trade.html" style="font-weight:700">→ 10万元模拟投资 · 每日核算与亏损归因</a> ｜ <a href="workbench.html">→ 交互式投研工作台</a> ｜ 共 {len(reports)} 份日报</p>
 <table><thead><tr><th>日期（HTML）</th><th>Markdown</th></tr></thead><tbody>{rows}</tbody></table></body></html>"""
     (REPORT_DIR / "index.html").write_text(content, encoding="utf-8")
