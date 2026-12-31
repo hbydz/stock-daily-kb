@@ -100,12 +100,13 @@ python src/deep_deliverables.py         # 生成逐股证据核查、预测核�
 
 注销开机自启：删除 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\StockDailyKB.bat`；删除定时任务：`schtasks /Delete /TN StockDailyKB /F`。
 
-## GitHub 仓库与 Actions（已配置 remote，待首次推送）
+## GitHub 仓库与 Actions（已上线）
 
-- 远程：`git@github.com:hbydz/stock-daily-kb.git`（SSH，已 `git remote add origin`）
-- 每个交易日北京时间 16:30（UTC 08:30）由 GitHub Actions 运行 `python src/run_daily.py --no-sqlite`，自动提交 `data/*.csv`、`data/*.json`、`reports/**`
-- 同一 workflow 会把 `reports/` 部署到 GitHub Pages（`actions/deploy-pages`），访问 `https://hbydz.github.io/stock-daily-kb/`（手机、电脑均可，电脑关机不影响）
-- 首次需在 GitHub 建公开空仓库 `stock-daily-kb` 后执行 `git push -u origin main`；workflow 已声明 `contents: write` 与 `pages: write` 权限
+- 仓库：https://github.com/hbydz/stock-daily-kb
+- 在线工作台（GitHub Pages，来源 main 分支 `/docs`）：https://hbydz.github.io/stock-daily-kb/
+- 每个交易日北京时间 16:30（UTC 08:30）由 GitHub Actions 运行 `python src/run_daily.py --no-sqlite`，自动提交 `data/*.csv`、`data/*.json`、`reports/**`，并把 `reports/` 用 rsync 同步到 `docs/` 后发布
+- `push` 到 main 或手动 `workflow_dispatch` 也会触发一次运行
+- 数据整理：`python scripts/cleanup_state.py --dry-run` 可检查状态 CSV 的业务键重复；`db.export_state_csvs` / `db.load_state_csvs` 已内置去重（保留最新 `updated_at` 行）
 
 ## 数据覆盖边界
 
