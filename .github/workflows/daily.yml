@@ -4,6 +4,8 @@ on:
   schedule:
     # 北京时间 16:30（A股收盘后），UTC 08:30
     - cron: "30 08 * * 1-5"
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
