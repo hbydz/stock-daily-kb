@@ -131,11 +131,66 @@ def collect_payload(con, date_str: str, ov: dict, div: dict, pred: dict,
     except Exception:  # noqa: BLE001
         pass
 
+    # ---- 明日 10 只 · 模拟参考（机械打分：中标 +3 / 政策映射 +2 / 高置信 +2 / 事件 +1 / 涨幅 0~1） ----
+    picks = []
+    try:
+        tm = pd.read_sql_query(
+            "SELECT code, name, pct_chg, price, reason_cat, reason, confidence "
+            "FROM top_movers WHERE trade_date=? AND market='A'", con, params=(date_str,))
+        bids_today = pd.read_sql_query(
+            "SELECT code FROM bid_results WHERE trade_date=?", con, params=(date_str,))
+        bid_codes = {str(c).zfill(6) for c in bids_today["code"].tolist()} if len(bids_today) else set()
+        pol_text = ""
+        try:
+            pol = pd.read_sql_query(
+                "SELECT stock_reaction FROM policy_impacts WHERE trade_date=?", con, params=(date_str,))
+            pol_text = " ".join(pol["stock_reaction"].astype(str).tolist())
+        except Exception:  # noqa: BLE001
+            pass
+        for r in tm.to_dict("records"):
+            code = str(r["code"]).zfill(6)
+            name = str(r["name"])
+            price = r.get("price")
+            if price is None or pd.isna(price) or float(price) <= 0:
+                continue
+            if "ST" in name or "退" in name or name.startswith("N") or name.startswith("C"):
+                continue
+            if float(price) * 100 > 12000:   # 100 股成本不超过 1.2 万，与模拟盘约束一致
+                continue
+            score, tags = 0.0, []
+            if code in bid_codes:
+                score += 3; tags.append("中标/预中标公告")
+            if name and name in pol_text:
+                score += 2; tags.append("政策映射")
+            if str(r.get("confidence")) == "高":
+                score += 2; tags.append("高置信归因")
+            rc = str(r.get("reason_cat") or "")
+            if "事件" in rc:
+                score += 1; tags.append("事件催化")
+            try:
+                score += max(0.0, min(1.0, float(r.get("pct_chg") or 0) / 20.0))
+            except Exception:  # noqa: BLE001
+                pass
+            picks.append({
+                "code": code, "name": name, "price": round(float(price), 2),
+                "pct_chg": round(float(r.get("pct_chg") or 0), 2),
+                "reason_cat": rc, "confidence": r.get("confidence"),
+                "reason": str(r.get("reason") or "")[:160],
+                "score": round(score, 2), "tags": tags,
+                "buy_low": round(float(price) * 0.98, 2), "buy_high": round(float(price) * 1.01, 2),
+                "stop": round(float(price) * 0.94, 2), "target": round(float(price) * 1.06, 2),
+            })
+        picks.sort(key=lambda x: (-x["score"], -x["pct_chg"]))
+        picks = picks[:10]
+    except Exception:  # noqa: BLE001
+        picks = []
+
     return _clean({
         "date": date_str,
         "generated_at": now_str(),
         "sources": sources,
         "paper": paper,
+        "picks": picks,
         "overview": {**o, "turnover_leaders": q},
         "dividends": {
             "records": div.get("records", []),
@@ -344,6 +399,7 @@ code.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:
       <a href="#top100" data-view="top100"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg><span class="tx">涨幅前100</span><span class="badge">100</span></a>
       <a href="#policy" data-view="policy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="tx">招投标与政策</span><span class="badge" id="badgePol">0</span></a>
       <a href="#paper" data-view="paper"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="tx">10万模拟盘</span><span class="badge" id="badgePaper">--</span></a>
+      <a href="#picks" data-view="picks"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6 6 1-4.5 4.3 1 6.2L12 16.8 6.5 19.5l1-6.2L3 9l6-1z"/></svg><span class="tx">明日10只</span><span class="badge" id="badgePicks">10</span></a>
       <div class="nav-label" style="margin-top:10px">数据出口</div>
       <a href="__REPORT_LINK__" target="_blank"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="tx">当日完整日报</span></a>
       <a href="__INDEX_LINK__" target="_blank"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="tx">历史日报索引</span></a>
@@ -371,6 +427,7 @@ code.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:
       <section class="view" id="v-top100"></section>
       <section class="view" id="v-policy"></section>
       <section class="view" id="v-paper"></section>
+      <section class="view" id="v-picks"></section>
     </main>
   </div>
 </div>
@@ -385,7 +442,7 @@ const num = (v, d=0) => v == null || isNaN(+v) ? '-' : (+v).toLocaleString('zh-C
 const pct = (v, d=2) => v == null || isNaN(+v) ? '-' : ((+v>0?'+':'') + (+v).toFixed(d) + '%');
 const cls = v => +v > 0 ? 'up' : (+v < 0 ? 'down' : 'flat');
 const short = (s, n=90) => { s = String(s||'-'); return s.length > n ? s.slice(0,n)+'…' : s; };
-const TITLES = {overview:'总览驾驶舱',market:'标的概况',dividend:'分红日历',prediction:'预测核验',top100:'涨幅前100',policy:'招投标与政策',paper:'10万模拟盘'};
+const TITLES = {overview:'总览驾驶舱',market:'标的概况',dividend:'分红日历',prediction:'预测核验',top100:'涨幅前100',policy:'招投标与政策',paper:'10万模拟盘',picks:'明日10只'};
 const state = {view:'overview', search:'', exportRows:[], exportCols:[], exportName:'export'};
 /* 图表基于 GitHub 开源 Apache ECharts 5.5.1（本地 vendor/，离线可用，红涨绿跌） */
 const CHART = {};
@@ -831,6 +888,20 @@ function renderPaper(){
   });
 }
 
+/* ---------- 8. 明日10只（模拟参考） ---------- */
+function renderPicks(){
+  const rows = D.picks || [];
+  const el = $('#v-picks');
+  const hd = `<div class="vhead"><div><h2>明日 10 只 · 模拟参考</h2><p>当日知识库信号机械打分选出（中标+3 / 政策映射+2 / 高置信归因+2 / 事件+1 / 涨幅 0~1），不做人工挑选；价位为机械区间，非涨跌预测</p></div><span class="tag">${esc(D.date)}</span></div>`;
+  if(!rows.length){ el.innerHTML = hd + '<div class="card"><div class="empty">今日无符合条件的候选</div></div>'; return; }
+  el.innerHTML = hd + `
+  <div class="note">评分 = 中标/预中标公告 +3、政策映射 +2、高置信归因 +2、事件催化 +1、当日涨幅 0~1（满分 8）；已剔除 ST/退市、N/C 新股、100 股成本超 1.2 万的标的。买入参考 / 止损 / 目标价位 = 当日收盘价 × 0.98~1.01 / 0.94 / 1.06 的机械区间，<b>不构成任何投资建议</b>。</div>
+  <div class="card" style="margin-top:12px"><div class="card-h"><h3>候选清单（按评分排序，取前 10）</h3><span class="spacer"></span><span class="hint">红涨绿跌</span></div>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>股票</th><th class="num">收盘</th><th class="num">当日涨幅</th><th>打分</th><th>信号标签</th><th>归因</th><th class="num">买入参考</th><th class="num">止损</th><th class="num">目标</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td>${i+1}</td><td><code class="mono">${esc(r.code)}</code> <b>${esc(r.name)}</b></td><td class="num">${num(r.price,2)}</td><td class="num ${cls(r.pct_chg)}">${pct(r.pct_chg)}</td><td><b>${num(r.score,1)}</b></td><td>${(r.tags||[]).map(t=>`<span class="tag ${t.includes('中标')?'green':(t.includes('政策')?'purple':(t.includes('事件')?'amber':'gray'))}">${esc(t)}</span>`).join(' ')||'<span class="tag gray">量价</span>'}</td><td class="clip" title="${esc(r.reason||'')}">${esc(r.reason||r.reason_cat||'-')}</td><td class="num">${num(r.buy_low,2)}~${num(r.buy_high,2)}</td><td class="num">${num(r.stop,2)}</td><td class="num">${num(r.target,2)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+
 function renderView(){
   const v=location.hash.replace('#','')||'overview';
   state.view=TITLES[v]?v:'overview';
@@ -838,7 +909,7 @@ function renderView(){
   document.querySelectorAll('#nav a[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===state.view));
   $('#crumbTitle').textContent=TITLES[state.view];
   ({overview:renderOverview,market:renderMarket,dividend:renderDividend,
-    prediction:renderPrediction,top100:renderTop100,policy:renderPolicy,paper:renderPaper})[state.view]();
+    prediction:renderPrediction,top100:renderTop100,policy:renderPolicy,paper:renderPaper,picks:renderPicks})[state.view]();
   setTimeout(()=>Object.values(CHART).forEach(c=>c.resize()),80);
 }
 window.addEventListener('hashchange',()=>{state.search='';$('#globalSearch').value='';renderView()});
