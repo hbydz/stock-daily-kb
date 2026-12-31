@@ -100,21 +100,12 @@ python src/deep_deliverables.py         # 生成逐股证据核查、预测核�
 
 注销开机自启：删除 `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\StockDailyKB.bat`；删除定时任务：`schtasks /Delete /TN StockDailyKB /F`。
 
-## GitHub 仓库与 Actions
+## GitHub 仓库与 Actions（已配置 remote，待首次推送）
 
-1. 在 GitHub 新建空仓库（例如 `stock-daily-kb`）。
-2. 本地执行：
-   ```bash
-   git init
-   git add .
-   git commit -m "init: daily stock knowledge base"
-   git branch -M main
-   git remote add origin https://github.com/<你的用户名>/stock-daily-kb.git
-   git push -u origin main
-   ```
-3. 推送后 Actions 工作流自动生效：每个交易日北京时间 16:30 运行，自动把 `data/*.csv` 与 `reports/**` 提交回仓库；也支持在 Actions 页面手动 `Run workflow`。
-
-> 鉴权：GitHub 网页端推送可使用 Personal Access Token（repo 权限）；Actions 使用仓库自带 `GITHUB_TOKEN`，无需额外配置密钥。
+- 远程：`git@github.com:hbydz/stock-daily-kb.git`（SSH，已 `git remote add origin`）
+- 每个交易日北京时间 16:30（UTC 08:30）由 GitHub Actions 运行 `python src/run_daily.py --no-sqlite`，自动提交 `data/*.csv`、`data/*.json`、`reports/**`
+- 同一 workflow 会把 `reports/` 部署到 GitHub Pages（`actions/deploy-pages`），访问 `https://hbydz.github.io/stock-daily-kb/`（手机、电脑均可，电脑关机不影响）
+- 首次需在 GitHub 建公开空仓库 `stock-daily-kb` 后执行 `git push -u origin main`；workflow 已声明 `contents: write` 与 `pages: write` 权限
 
 ## 数据覆盖边界
 
