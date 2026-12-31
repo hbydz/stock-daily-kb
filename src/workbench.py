@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -14,7 +15,19 @@ import pandas as pd
 
 from config import REPORT_DIR, now_str
 
+ROOT_DIR = Path(__file__).resolve().parent.parent
 WORKBENCH_PATH = REPORT_DIR / "workbench.html"
+
+
+def ensure_echarts_vendor():
+    """把 vendor/echarts.min.js 复制到 reports/vendor/，保证 reports/ 单独发布（GitHub Pages docs/）时图表也能加载。"""
+    src = ROOT_DIR / "vendor" / "echarts.min.js"
+    dst = REPORT_DIR / "vendor" / "echarts.min.js"
+    if not src.exists():
+        return
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if (not dst.exists()) or dst.stat().st_size != src.stat().st_size:
+        shutil.copyfile(src, dst)
 
 
 def _clean(obj):
@@ -767,10 +780,11 @@ def build_workbench(con, date_str: str, ov: dict, div: dict, pred: dict,
     """生成单文件交互工作台 HTML，并返回路径。"""
     payload = collect_payload(con, date_str, ov, div, pred, top, extra, sources)
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    ensure_echarts_vendor()
     data_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html_text = (TEMPLATE
                  .replace("__DATA__", data_json)
                  .replace("__REPORT_LINK__", f"{date_str}.html")
-                 .replace("__INDEX_LINK__", "index.html"))
+                 .replace("__INDEX_LINK__", "history.html"))
     WORKBENCH_PATH.write_text(html_text, encoding="utf-8")
     return WORKBENCH_PATH

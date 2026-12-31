@@ -41,6 +41,9 @@ jobs:
         run: |
           mkdir -p docs
           rsync -a --delete reports/ docs/
+          # 首页直接展示交互式工作台；原历史索引页改为 history.html
+          if [ -f docs/index.html ]; then mv docs/index.html docs/history.html; fi
+          cp docs/workbench.html docs/index.html
           touch docs/.nojekyll
 
       - name: Ensure Pages enabled (branch /docs, best effort)
