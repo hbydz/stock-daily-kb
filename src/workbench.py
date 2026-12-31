@@ -104,10 +104,38 @@ def collect_payload(con, date_str: str, ov: dict, div: dict, pred: dict,
     except Exception:  # noqa: BLE001
         q = o.get("turnover_leaders", [])
 
+    # ---- 10 万元模拟盘（data/paper_trade*.csv/json） ----
+    paper = {"daily": [], "holdings": [], "trades": [], "rules": {}, "strategy": ""}
+    try:
+        import csv as _csv
+        from config import DATA_DIR as _DATA
+        pt_path = _DATA / "paper_trade.json"
+        if pt_path.exists():
+            pt = json.loads(pt_path.read_text(encoding="utf-8"))
+            paper["strategy"] = pt.get("strategy", "")
+            paper["init_date"] = pt.get("init_date")
+            paper["capital"] = pt.get("capital")
+            paper["cash"] = pt.get("cash")
+            paper["rules"] = pt.get("rules", {})
+        for fn, key in (("paper_trade_daily.csv", "daily"),
+                        ("paper_trade_holdings.csv", "holdings"),
+                        ("paper_trade_trades.csv", "trades")):
+            p = _DATA / fn
+            if not p.exists():
+                continue
+            with p.open(encoding="utf-8-sig", newline="") as f:
+                rows = list(_csv.DictReader(f))
+            if key == "holdings":
+                rows = [r for r in rows if r.get("trade_date") == date_str]
+            paper[key] = rows
+    except Exception:  # noqa: BLE001
+        pass
+
     return _clean({
         "date": date_str,
         "generated_at": now_str(),
         "sources": sources,
+        "paper": paper,
         "overview": {**o, "turnover_leaders": q},
         "dividends": {
             "records": div.get("records", []),
@@ -315,6 +343,7 @@ code.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:
       <a href="#prediction" data-view="prediction"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="tx">预测核验</span><span class="badge" id="badgePred">0</span></a>
       <a href="#top100" data-view="top100"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 16V9m5 7V5m5 11v-5"/></svg><span class="tx">涨幅前100</span><span class="badge">100</span></a>
       <a href="#policy" data-view="policy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span class="tx">招投标与政策</span><span class="badge" id="badgePol">0</span></a>
+      <a href="#paper" data-view="paper"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="tx">10万模拟盘</span><span class="badge" id="badgePaper">--</span></a>
       <div class="nav-label" style="margin-top:10px">数据出口</div>
       <a href="__REPORT_LINK__" target="_blank"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="tx">当日完整日报</span></a>
       <a href="__INDEX_LINK__" target="_blank"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="tx">历史日报索引</span></a>
@@ -341,6 +370,7 @@ code.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:
       <section class="view" id="v-prediction"></section>
       <section class="view" id="v-top100"></section>
       <section class="view" id="v-policy"></section>
+      <section class="view" id="v-paper"></section>
     </main>
   </div>
 </div>
@@ -355,7 +385,7 @@ const num = (v, d=0) => v == null || isNaN(+v) ? '-' : (+v).toLocaleString('zh-C
 const pct = (v, d=2) => v == null || isNaN(+v) ? '-' : ((+v>0?'+':'') + (+v).toFixed(d) + '%');
 const cls = v => +v > 0 ? 'up' : (+v < 0 ? 'down' : 'flat');
 const short = (s, n=90) => { s = String(s||'-'); return s.length > n ? s.slice(0,n)+'…' : s; };
-const TITLES = {overview:'总览驾驶舱',market:'标的概况',dividend:'分红日历',prediction:'预测核验',top100:'涨幅前100',policy:'招投标与政策'};
+const TITLES = {overview:'总览驾驶舱',market:'标的概况',dividend:'分红日历',prediction:'预测核验',top100:'涨幅前100',policy:'招投标与政策',paper:'10万模拟盘'};
 const state = {view:'overview', search:'', exportRows:[], exportCols:[], exportName:'export'};
 /* 图表基于 GitHub 开源 Apache ECharts 5.5.1（本地 vendor/，离线可用，红涨绿跌） */
 const CHART = {};
@@ -751,6 +781,56 @@ function renderPolicy(){
   $('#polSearch').oninput=drawPol; drawPol();
 }
 
+/* ---------- 7. 10万模拟盘 ---------- */
+function renderPaper(){
+  const P = D.paper || {};
+  const daily = P.daily || [];
+  const hs = P.holdings || [];
+  const el = $('#v-paper');
+  if(!daily.length){
+    el.innerHTML = '<div class="vhead"><div><h2>10 万模拟盘</h2><p>暂无模拟盘数据</p></div></div>';
+    return;
+  }
+  const last = daily[daily.length-1];
+  const posRows = hs.map(h=>{
+    const pnl = +h.pnl||0;
+    return `<tr><td><code class="mono">${esc(h.code)}</code> <b>${esc(h.name)}</b></td><td><span class="tag ${h.group==='A'?'red':(h.group==='B'?'amber':'purple')}">${esc(h.group)}组</span></td><td class="num">${num(h.shares,0)}</td><td class="num">${num(h.cost_price,2)}</td><td class="num">${num(h.price,2)}</td><td class="num">${num(h.market_value,0)}</td><td class="num ${cls(pnl)}">${pnl>=0?'+':''}${num(pnl,0)}</td><td class="num ${cls(h.pnl_pct)}">${pct(h.pnl_pct)}</td></tr>`;
+  }).join('');
+  el.innerHTML=`
+  <div class="vhead"><div><h2>10 万模拟盘</h2><p>${esc(P.strategy||'知识库高置信信号等权组合')} · 建仓日 ${esc(P.init_date||'')}</p></div><span class="tag">最新 ${esc(last.trade_date||'')}</span></div>
+  <div class="kpis">
+    <div class="kpi"><div class="t">总资产</div><div class="v num">¥${num(last.total_asset,2)}</div><div class="m">本金 ¥${num(P.capital||100000,0)}</div></div>
+    <div class="kpi r"><div class="t">累计盈亏</div><div class="v num ${cls(last.cum_pnl)}">${(+last.cum_pnl>=0?'+':'')}¥${num(last.cum_pnl,2)}</div><div class="m">累计 ${pct(last.cum_pct)}</div></div>
+    <div class="kpi"><div class="t">当日盈亏</div><div class="v num ${cls(last.daily_pnl)}">${(+last.daily_pnl>=0?'+':'')}¥${num(last.daily_pnl,2)}</div><div class="m">当日 ${pct(last.daily_pct)} · 基准 ${pct(last.benchmark_pct)}</div></div>
+    <div class="kpi a"><div class="t">超额收益</div><div class="v num ${cls(last.excess_pct)}">${pct(last.excess_pct)}</div><div class="m">相对沪深A股等权</div></div>
+    <div class="kpi p"><div class="t">最大回撤</div><div class="v num">${num(last.max_drawdown_pct,2)}%</div><div class="m">现金 ${num(last.cash,2)} · 交易日 ${daily.length} 天</div></div>
+  </div>
+  <div class="card"><div class="card-h"><h3>净值走势</h3><span class="spacer"></span><span class="hint">总资产 vs 沪深A股等权基准（起点 100）</span></div><div class="card-b"><div id="chPaper" style="height:240px"></div></div></div>
+  <div class="card" style="margin-top:12px"><div class="card-h"><h3>当日持仓（${esc(last.trade_date||'')}）</h3><span class="spacer"></span><span class="hint">信号组：A 涨停/连板 · B 事件/中标 · C 政策映射</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>股票</th><th>信号组</th><th class="num">股数</th><th class="num">成本</th><th class="num">现价</th><th class="num">市值</th><th class="num">浮动盈亏</th><th class="num">盈亏%</th></tr></thead><tbody>${posRows||'<tr><td colspan="8"><div class="empty">当前空仓</div></td></tr>'}</tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:12px"><div class="card-h"><h3>每日核算</h3></div>
+    <div class="tbl-wrap"><table><thead><tr><th>日期</th><th class="num">总资产</th><th class="num">当日盈亏</th><th class="num">当日%</th><th class="num">累计%</th><th class="num">基准%</th><th class="num">超额%</th><th class="num">最大回撤%</th></tr></thead><tbody>
+    ${daily.slice().reverse().map(r=>`<tr><td>${esc(r.trade_date)}</td><td class="num">${num(r.total_asset,2)}</td><td class="num ${cls(r.daily_pnl)}">${(+r.daily_pnl>=0?'+':'')}${num(r.daily_pnl,2)}</td><td class="num ${cls(r.daily_pct)}">${pct(r.daily_pct)}</td><td class="num ${cls(r.cum_pct)}">${pct(r.cum_pct)}</td><td class="num">${pct(r.benchmark_pct)}</td><td class="num ${cls(r.excess_pct)}">${pct(r.excess_pct)}</td><td class="num">${num(r.max_drawdown_pct,2)}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>
+  <div class="note gray" style="margin-top:12px">模拟盘按知识库信号建仓，以当日收盘价模拟成交（涨停收盘价买入存在实盘买不到的风险），佣金万2.5（最低5元）+ 过户费0.001% + 卖出印花税0.05%；T+1、100 股整数倍。规则不回改、不人工择优替换。仅为模拟与复盘，不构成投资建议。</div>`;
+  const labels = daily.map(r=>r.trade_date);
+  let b = 100; const bench = [];
+  daily.forEach(r=>{ b = b * (1 + (+r.benchmark_pct||0)/100); bench.push(+b.toFixed(2)); });
+  chart('chPaper', {
+    tooltip:{trigger:'axis'},
+    legend:{top:0,textStyle:{fontSize:11,color:'#66748c'}},
+    grid:{left:52,right:20,top:30,bottom:26},
+    xAxis:{type:'category',data:labels,axisLabel:{fontSize:10.5,color:'#475569'},axisLine:{lineStyle:{color:'#e4e9f2'}}},
+    yAxis:{type:'value',scale:true,axisLabel:{fontSize:10,color:'#94a3b8'},splitLine:{lineStyle:{color:'#eef2f7'}}},
+    series:[
+      {name:'总资产',type:'line',smooth:true,symbolSize:6,data:daily.map(r=>+r.total_asset),lineStyle:{width:2.5,color:BLUE},itemStyle:{color:BLUE},label:{show:true,fontSize:10,formatter:p=>num(p.value,0),color:'#2563eb'}},
+      {name:'沪深A股等权(起点100)',type:'line',smooth:true,symbolSize:4,data:bench,lineStyle:{width:2,type:'dashed',color:'#94a3b8'},itemStyle:{color:'#94a3b8'}}
+    ]
+  });
+}
+
 function renderView(){
   const v=location.hash.replace('#','')||'overview';
   state.view=TITLES[v]?v:'overview';
@@ -758,7 +838,7 @@ function renderView(){
   document.querySelectorAll('#nav a[data-view]').forEach(a=>a.classList.toggle('active',a.dataset.view===state.view));
   $('#crumbTitle').textContent=TITLES[state.view];
   ({overview:renderOverview,market:renderMarket,dividend:renderDividend,
-    prediction:renderPrediction,top100:renderTop100,policy:renderPolicy})[state.view]();
+    prediction:renderPrediction,top100:renderTop100,policy:renderPolicy,paper:renderPaper})[state.view]();
   setTimeout(()=>Object.values(CHART).forEach(c=>c.resize()),80);
 }
 window.addEventListener('hashchange',()=>{state.search='';$('#globalSearch').value='';renderView()});
