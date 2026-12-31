@@ -190,8 +190,28 @@ def read_df(con: sqlite3.Connection, sql: str, params: tuple = ()) -> pd.DataFra
     return pd.read_sql_query(sql, con, params=params)
 
 
+_DEDUPE_KEYS = {
+    "dividends.csv": ["market", "code", "report_period", "progress"],
+    "predictions.csv": ["market", "code", "target_year"],
+    "daily_summary.csv": ["trade_date", "market"],
+    "top_movers.csv": ["trade_date", "market", "rank"],
+    "bid_results.csv": ["trade_date", "code", "title"],
+    "policy_impacts.csv": ["trade_date", "policy", "law"],
+}
+
+
+def dedupe_state_df(filename: str, df: pd.DataFrame) -> pd.DataFrame:
+    """按业务键去重（保留最新 updated_at 的一行），避免多次运行累积重复状态。"""
+    keys = [k for k in _DEDUPE_KEYS.get(filename, []) if k in df.columns]
+    if not keys or df.empty:
+        return df
+    if "updated_at" in df.columns:
+        df = df.sort_values("updated_at", kind="stable")
+    return df.drop_duplicates(subset=keys, keep="last")
+
+
 def export_state_csvs(con: sqlite3.Connection):
-    """导出可随 GitHub 仓库持久化的知识库状态（CSV）。"""
+    """导出可随 GitHub 仓库持久化的知识库状态（CSV）；导出前按业务键去重。"""
     exports = {
         "dividends.csv": "SELECT market, code, name, report_period, ann_date, ex_date, cash_per10, stock_div_per10, cash_text, progress, div_year, source, updated_at FROM dividends ORDER BY ex_date DESC",
         "predictions.csv": "SELECT * FROM predictions ORDER BY created_date DESC, pred_id",
@@ -201,7 +221,7 @@ def export_state_csvs(con: sqlite3.Connection):
         "policy_impacts.csv": "SELECT trade_date, policy, law, authority, direction, industries, impact, sector_reaction, stock_reaction, excerpt, source FROM policy_impacts ORDER BY trade_date DESC, policy",
     }
     for filename, sql in exports.items():
-        df = read_df(con, sql)
+        df = dedupe_state_df(filename, read_df(con, sql))
         df.to_csv(DATA_DIR / filename, index=False, encoding="utf-8")
 
 
@@ -237,6 +257,7 @@ def load_state_csvs(con: sqlite3.Connection):
         try:
             df = pd.read_csv(path, dtype=str)
             df = df.reindex(columns=cols)
+            df = dedupe_state_df(filename, df)
             if table == "predictions":
                 df["pred_id"] = pd.to_numeric(df["pred_id"], errors="coerce")
             con.execute(f"DELETE FROM {table}")
