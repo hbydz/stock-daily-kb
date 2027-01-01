@@ -25,19 +25,43 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Guard - skip non-trading day
+        id: guard
+        run: |
+          python3 - <<'EOF'
+          import os, urllib.request, datetime
+          bj = datetime.datetime.utcnow() + datetime.timedelta(hours=8)
+          today = bj.strftime("%Y%m%d")
+          ts = ""
+          try:
+              req = urllib.request.Request("https://qt.gtimg.cn/q=sh000001", headers={"User-Agent": "Mozilla/5.0"})
+              t = urllib.request.urlopen(req, timeout=10).read().decode("gbk", "ignore")
+              ts = t.split("~")[30][:8] if t.count("~") > 30 else ""
+          except Exception as e:
+              print("warn:", e)
+          run = "true" if (ts == today and bj.weekday() < 5) else "false"
+          print("guard today=%s quote_ts=%s run=%s" % (today, ts, run))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("run=%s\n" % run)
+          EOF
+
       - name: Setup Python
+        if: steps.guard.outputs.run == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
 
       - name: Install dependencies
+        if: steps.guard.outputs.run == 'true'
         run: pip install -r requirements.txt
 
       - name: Run daily pipeline
+        if: steps.guard.outputs.run == 'true'
         run: python src/run_daily.py --no-sqlite
 
       - name: Sync reports to docs (GitHub Pages)
+        if: steps.guard.outputs.run == 'true'
         run: |
           mkdir -p docs
           rsync -a --delete reports/ docs/
@@ -47,6 +71,7 @@ jobs:
           touch docs/.nojekyll
 
       - name: Ensure Pages enabled (branch /docs, best effort)
+        if: steps.guard.outputs.run == 'true'
         continue-on-error: true
         run: |
           curl -sS -o /dev/null -w "pages enable http=%{http_code}\n" -X POST \
@@ -56,6 +81,7 @@ jobs:
             -d '{"source":{"branch":"main","path":"/docs"}}'
 
       - name: Commit knowledge base updates
+        if: steps.guard.outputs.run == 'true'
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: daily stock knowledge base update"
