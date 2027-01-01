@@ -612,6 +612,7 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
     try:
         import hithink
         if hithink.available():
+            n_merged = 0
             pool = []
             for pg in range(1, 6):
                 dd = hithink.limit_up_pool(date_str, page=pg, size=100)
@@ -631,8 +632,12 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
                     r["evidence"] = r["evidence"] + f" | 同花顺涨停原因：{rsn}（{cdt}）"
                     if r["confidence"] == "低":
                         r["confidence"] = "中"
-    except Exception:  # noqa: BLE001
-        pass
+                    n_merged += 1
+            print(f"[hithink] limit-up reasons merged: {n_merged}")
+        else:
+            print("[hithink] HITHINK_FINANCE_API_KEY 未配置，跳过涨停原因增强")
+    except Exception as _e:  # noqa: BLE001
+        print("[hithink] skip:", _e)
     a_known = sum(1 for r in a_top if r["reason_cat"] != "未识别明确催化（量价/市场情绪）")
     narrative = (
         f"当日涨幅前 {len(a_top)} 名沪深A股中，{a_known} 只找到可追溯的公告/涨停/席位/量价证据"
