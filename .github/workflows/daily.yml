@@ -58,6 +58,8 @@ jobs:
 
       - name: Run daily pipeline
         if: steps.guard.outputs.run == 'true'
+        env:
+          HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
         run: python src/run_daily.py --no-sqlite
 
       - name: Sync reports to docs (GitHub Pages)

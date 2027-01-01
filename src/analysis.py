@@ -608,6 +608,31 @@ def attribute_top_movers(quotes: pd.DataFrame, date_str: str, notices: pd.DataFr
         result[market] = rows
 
     a_top = result.get("A", [])
+    # —— 同花顺金融数据：涨停/连板原因补强（仅当配置了 HITHINK_FINANCE_API_KEY 时生效）——
+    try:
+        import hithink
+        if hithink.available():
+            pool = []
+            for pg in range(1, 6):
+                dd = hithink.limit_up_pool(date_str, page=pg, size=100)
+                items = dd.get("item") or []
+                pool.extend(items)
+                if len(items) < 100:
+                    break
+            hm = {str(it.get("ticker")).zfill(6): it for it in pool}
+            for r in a_top:
+                it = hm.get(r["code"])
+                if not it:
+                    continue
+                rsn = str(it.get("limit_up_reason") or "").strip()
+                cdt = str(it.get("continue_day_text") or "")
+                if rsn:
+                    r["reason"] = (f"【同花顺涨停原因】{rsn}" + (f"（{cdt}）" if cdt else "") + "；") + r["reason"]
+                    r["evidence"] = r["evidence"] + f" | 同花顺涨停原因：{rsn}（{cdt}）"
+                    if r["confidence"] == "低":
+                        r["confidence"] = "中"
+    except Exception:  # noqa: BLE001
+        pass
     a_known = sum(1 for r in a_top if r["reason_cat"] != "未识别明确催化（量价/市场情绪）")
     narrative = (
         f"当日涨幅前 {len(a_top)} 名沪深A股中，{a_known} 只找到可追溯的公告/涨停/席位/量价证据"
