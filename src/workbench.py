@@ -131,54 +131,69 @@ def collect_payload(con, date_str: str, ov: dict, div: dict, pred: dict,
     except Exception:  # noqa: BLE001
         pass
 
-    # ---- 明日 10 只 · 模拟参考（机械打分：中标 +3 / 政策映射 +2 / 高置信 +2 / 事件 +1 / 涨幅 0~1） ----
+    # ---- 明日 10 只 · 模拟参考（候选池：当日中标/预中标公告 + 政策映射；剔除涨停/ST/高价） ----
     picks = []
     try:
-        tm = pd.read_sql_query(
-            "SELECT code, name, pct_chg, price, reason_cat, reason, confidence "
-            "FROM top_movers WHERE trade_date=? AND market='A'", con, params=(date_str,))
         bids_today = pd.read_sql_query(
-            "SELECT code FROM bid_results WHERE trade_date=?", con, params=(date_str,))
-        bid_codes = {str(c).zfill(6) for c in bids_today["code"].tolist()} if len(bids_today) else set()
-        pol_text = ""
+            "SELECT code, name, bid_type, title, amount_text, pct_chg FROM bid_results WHERE trade_date=?",
+            con, params=(date_str,))
+        dq = pd.read_sql_query(
+            "SELECT code, name, price, pct_chg, amount FROM daily_quotes WHERE trade_date=? AND market='A'",
+            con, params=(date_str,))
+        dq_map = {str(r["code"]).zfill(6): r for r in dq.to_dict("records")}
+        pol_names = set()
         try:
+            import re as _re
             pol = pd.read_sql_query(
                 "SELECT stock_reaction FROM policy_impacts WHERE trade_date=?", con, params=(date_str,))
-            pol_text = " ".join(pol["stock_reaction"].astype(str).tolist())
+            for txt in pol["stock_reaction"].astype(str).tolist():
+                for nm in _re.findall(r"([\u4e00-\u9fa5A-Za-z0-9\-\*]{2,12})\(", txt):
+                    pol_names.add(nm)
         except Exception:  # noqa: BLE001
             pass
-        for r in tm.to_dict("records"):
+        cand = {}
+        for r in bids_today.to_dict("records"):
             code = str(r["code"]).zfill(6)
-            name = str(r["name"])
-            price = r.get("price")
-            if price is None or pd.isna(price) or float(price) <= 0:
+            q = dq_map.get(code)
+            if q is None:
+                continue
+            cand[code] = {"code": code, "name": str(r.get("name") or q["name"]),
+                          "bid_type": str(r.get("bid_type") or ""), "title": str(r.get("title") or ""),
+                          "price": float(q["price"] or 0), "pct_chg": float(q["pct_chg"] or 0)}
+        for code, q in dq_map.items():
+            if code in cand:
+                continue
+            if str(q.get("name") or "") in pol_names:
+                cand[code] = {"code": code, "name": str(q["name"]), "bid_type": "", "title": "政策映射",
+                              "price": float(q["price"] or 0), "pct_chg": float(q["pct_chg"] or 0)}
+        for c in cand.values():
+            code, name, price, pctv = c["code"], c["name"], c["price"], c["pct_chg"]
+            if not (price > 0) or price * 100 > 12000:
                 continue
             if "ST" in name or "退" in name or name.startswith("N") or name.startswith("C"):
                 continue
-            if float(price) * 100 > 12000:   # 100 股成本不超过 1.2 万，与模拟盘约束一致
+            limit = 19.8 if (code.startswith("30") or code.startswith("68")) else (
+                29.8 if (code[:1] in ("8", "4") or code.startswith("92")) else 9.8)
+            if pctv >= limit or pctv < 0:   # 剔除涨停/接近涨停与下跌
                 continue
             score, tags = 0.0, []
-            if code in bid_codes:
-                score += 3; tags.append("中标/预中标公告")
-            if name and name in pol_text:
+            if c["bid_type"]:
+                score += 3; tags.append(c["bid_type"])
+                if "中标" in c["bid_type"]:
+                    score += 0.5
+            if name in pol_names:
                 score += 2; tags.append("政策映射")
-            if str(r.get("confidence")) == "高":
-                score += 2; tags.append("高置信归因")
-            rc = str(r.get("reason_cat") or "")
-            if "事件" in rc:
-                score += 1; tags.append("事件催化")
-            try:
-                score += max(0.0, min(1.0, float(r.get("pct_chg") or 0) / 20.0))
-            except Exception:  # noqa: BLE001
-                pass
+            if 0 < pctv < 5:
+                score += 1; tags.append("温和上涨")
             picks.append({
-                "code": code, "name": name, "price": round(float(price), 2),
-                "pct_chg": round(float(r.get("pct_chg") or 0), 2),
-                "reason_cat": rc, "confidence": r.get("confidence"),
-                "reason": str(r.get("reason") or "")[:160],
+                "code": code, "name": name, "price": round(price, 2),
+                "pct_chg": round(pctv, 2),
+                "reason_cat": c["bid_type"] or "政策映射",
+                "confidence": "高" if c["bid_type"] else "中",
+                "reason": (c["title"] or c["bid_type"] or "政策映射")[:160],
                 "score": round(score, 2), "tags": tags,
-                "buy_low": round(float(price) * 0.98, 2), "buy_high": round(float(price) * 1.01, 2),
-                "stop": round(float(price) * 0.94, 2), "target": round(float(price) * 1.06, 2),
+                "buy_low": round(price * 0.97, 2), "buy_high": round(price * 1.00, 2),
+                "stop": round(price * 0.93, 2), "target": round(price * 1.06, 2),
             })
         picks.sort(key=lambda x: (-x["score"], -x["pct_chg"]))
         picks = picks[:10]
@@ -892,12 +907,12 @@ function renderPaper(){
 function renderPicks(){
   const rows = D.picks || [];
   const el = $('#v-picks');
-  const hd = `<div class="vhead"><div><h2>明日 10 只 · 模拟参考</h2><p>当日知识库信号机械打分选出（中标+3 / 政策映射+2 / 高置信归因+2 / 事件+1 / 涨幅 0~1），不做人工挑选；价位为机械区间，非涨跌预测</p></div><span class="tag">${esc(D.date)}</span></div>`;
+  const hd = `<div class="vhead"><div><h2>明日 10 只 · 模拟参考</h2><p>候选 = 当日中标/预中标公告 + 政策映射个股；已剔除涨停/接近涨停与当日下跌；打分取前 10，不做人工挑选；价位为机械回踩区间，非涨跌预测</p></div><span class="tag">${esc(D.date)}</span></div>`;
   if(!rows.length){ el.innerHTML = hd + '<div class="card"><div class="empty">今日无符合条件的候选</div></div>'; return; }
   el.innerHTML = hd + `
-  <div class="note">评分 = 中标/预中标公告 +3、政策映射 +2、高置信归因 +2、事件催化 +1、当日涨幅 0~1（满分 8）；已剔除 ST/退市、N/C 新股、100 股成本超 1.2 万的标的。买入参考 / 止损 / 目标价位 = 当日收盘价 × 0.98~1.01 / 0.94 / 1.06 的机械区间，<b>不构成任何投资建议</b>。</div>
+  <div class="note">评分 = 中标/预中标 +3（其中「中标」类 +0.5）、政策映射 +2、温和上涨（0~5%）+1（满分 4.5）；已剔除：涨停/接近涨停（主板≥9.8%、创业/科创≥19.8%、北交所≥29.8%）、当日下跌、ST/退市、N/C 新股、100 股成本超 1.2 万。<b>买入参考</b>为次日回踩区间（收盘 ×0.97~1.00，高开超 1% 不追），<b>止损</b> ×0.93，<b>目标</b> ×1.06，均为机械价位，<b>不构成任何投资建议</b>。</div>
   <div class="card" style="margin-top:12px"><div class="card-h"><h3>候选清单（按评分排序，取前 10）</h3><span class="spacer"></span><span class="hint">红涨绿跌</span></div>
-  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>股票</th><th class="num">收盘</th><th class="num">当日涨幅</th><th>打分</th><th>信号标签</th><th>归因</th><th class="num">买入参考</th><th class="num">止损</th><th class="num">目标</th></tr></thead><tbody>
+  <div class="tbl-wrap"><table><thead><tr><th>#</th><th>股票</th><th class="num">收盘</th><th class="num">当日涨幅</th><th>打分</th><th>信号标签</th><th>归因</th><th class="num">买入参考（回踩）</th><th class="num">止损</th><th class="num">目标</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td>${i+1}</td><td><code class="mono">${esc(r.code)}</code> <b>${esc(r.name)}</b></td><td class="num">${num(r.price,2)}</td><td class="num ${cls(r.pct_chg)}">${pct(r.pct_chg)}</td><td><b>${num(r.score,1)}</b></td><td>${(r.tags||[]).map(t=>`<span class="tag ${t.includes('中标')?'green':(t.includes('政策')?'purple':(t.includes('事件')?'amber':'gray'))}">${esc(t)}</span>`).join(' ')||'<span class="tag gray">量价</span>'}</td><td class="clip" title="${esc(r.reason||'')}">${esc(r.reason||r.reason_cat||'-')}</td><td class="num">${num(r.buy_low,2)}~${num(r.buy_high,2)}</td><td class="num">${num(r.stop,2)}</td><td class="num">${num(r.target,2)}</td></tr>`).join('')}
   </tbody></table></div></div>`;
 }
